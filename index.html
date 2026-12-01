@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MELIZMA — Live Possession Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0d14;--s1:#111520;--s2:#161c2a;--bd:#1e2840;--acc:#e8a020;--acc2:#f0c060;--grn:#22c97a;--red:#f04060;--blu:#4080f0;--pur:#9060f0;--org:#f07030;--txt:#dce4f5;--mut:#6070a0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(232,160,32,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,160,32,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:28px 20px 60px}
+
+/* HEADER */
+header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--bd);margin-bottom:28px;flex-wrap:wrap;gap:12px}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;letter-spacing:2px;background:linear-gradient(120deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase}
+.hsub{color:var(--mut);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-top:3px}
+.hright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,201,122,.12);border:1px solid rgba(34,201,122,.3);border-radius:20px;padding:5px 14px;font-size:11px;letter-spacing:1px;color:var(--grn);text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.rbtn{background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.3);color:var(--acc);border-radius:8px;padding:8px 18px;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'Barlow',sans-serif;transition:all .2s;display:flex;align-items:center;gap:7px}
+.rbtn:hover{background:rgba(232,160,32,.22);border-color:var(--acc)}
+.rbtn:disabled{opacity:.5;cursor:not-allowed}
+.si{display:inline-block;transition:transform .3s}
+.rbtn.spinning .si{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ldate{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:600;color:var(--acc)}
+.lbl{color:var(--mut);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.status-line{font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500}
+.st-live{background:rgba(34,201,122,.12);border:1px solid rgba(34,201,122,.25);color:var(--grn)}
+.st-cached{background:rgba(96,112,160,.12);border:1px solid rgba(96,112,160,.25);color:var(--mut)}
+.st-err{background:rgba(240,64,96,.12);border:1px solid rgba(240,64,96,.25);color:var(--red)}
+.countdown{color:var(--mut);font-size:11px;text-align:right}
+
+/* KPI */
+.kgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:28px}
+@media(max-width:1100px){.kgrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.kgrid{grid-template-columns:repeat(2,1fr)}}
+.kc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px 14px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;animation:fu .4s ease both}
+.kc:hover{transform:translateY(-3px);border-color:rgba(232,160,32,.3)}
+.kc.al:hover{border-color:rgba(240,64,96,.4)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.c1::before{background:var(--blu)}.c2::before{background:var(--pur)}.c3::before{background:var(--grn)}.c4::before{background:var(--acc)}.c5::before{background:var(--org)}.c6::before{background:var(--grn)}.c7::before{background:var(--acc2)}.al::before{background:var(--red)}
+.kc:nth-child(1){animation-delay:.05s}.kc:nth-child(2){animation-delay:.1s}.kc:nth-child(3){animation-delay:.15s}.kc:nth-child(4){animation-delay:.2s}.kc:nth-child(5){animation-delay:.25s}.kc:nth-child(6){animation-delay:.3s}.kc:nth-child(7){animation-delay:.35s}.kc:nth-child(8){animation-delay:.4s}
+@keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.ki{font-size:18px;margin-bottom:8px;display:block}
+.kv{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;line-height:1;margin-bottom:3px;transition:all .4s}
+.c1 .kv{color:var(--blu)}.c2 .kv{color:var(--pur)}.c3 .kv{color:var(--grn)}.c4 .kv{color:var(--acc)}.c5 .kv{color:var(--org)}.c6 .kv{color:var(--grn)}.c7 .kv{color:var(--acc2)}.al .kv{color:var(--red)}
+.kl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:600;line-height:1.3}
+.ks{margin-top:9px;padding-top:9px;border-top:1px solid var(--bd);font-size:11px;color:var(--mut)}
+.ks span{color:var(--txt);font-weight:600}
+.pb{margin-top:7px}.prow{display:flex;justify-content:space-between;margin-bottom:3px;font-size:10px;color:var(--mut)}.prow b{color:var(--txt)}
+.pbt{height:3px;background:var(--bd);border-radius:2px;overflow:hidden}.pbf{height:100%;border-radius:2px;transition:width 1s ease}
+
+/* PIPELINE */
+.sbox{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:20px}
+.stitle{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.stitle::before{content:'';display:inline-block;width:3px;height:16px;background:var(--acc);border-radius:2px}
+.pipe{display:flex;align-items:center;flex-wrap:wrap}
+.ps{flex:1;min-width:90px;text-align:center;padding:0 5px}
+.psi{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:14px 8px;transition:border-color .2s}
+.psi:hover{border-color:rgba(232,160,32,.3)}
+.pn{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;transition:all .4s}
+.pl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-top:3px;font-weight:600}
+.pp{font-size:10px;color:var(--mut);margin-top:5px}.pp b{color:var(--txt)}
+.parr{color:var(--bd);font-size:20px;flex-shrink:0;margin:0 -3px}
+
+/* TWO COL */
+.tc{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:900px){.tc{grid-template-columns:1fr}}
+
+/* TABLES */
+.tw{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow-x:auto;overflow-y:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--s2);padding:9px 12px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bd)}
+thead th:first-child{text-align:left}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(232,160,32,.03)}
+tbody td{padding:9px 12px;text-align:center}
+tbody td:first-child{text-align:left;font-weight:700;font-size:14px;color:var(--acc2);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px}
+tfoot td{background:var(--s2);padding:9px 12px;text-align:center;font-weight:700;border-top:2px solid var(--bd)}
+tfoot td:first-child{text-align:left;color:var(--mut);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.vb{color:var(--blu);font-weight:700}.vg{color:var(--grn);font-weight:700}.vr{color:var(--red);font-weight:700}.va{color:var(--acc);font-weight:700}.vp{color:var(--pur);font-weight:700}.vm{color:var(--mut)}
+
+/* OVERDUE */
+.ow{background:var(--s1);border:1px solid rgba(240,64,96,.25);border-radius:12px;overflow:hidden;margin-bottom:20px;box-shadow:0 0 30px rgba(240,64,96,.05)}
+.oh{background:rgba(240,64,96,.08);padding:12px 18px;border-bottom:1px solid rgba(240,64,96,.2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oh h3{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--red)}
+.ocnt{background:var(--red);color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.si2{background:var(--s2);border:1px solid var(--bd);color:var(--txt);border-radius:6px;padding:6px 12px;font-size:13px;outline:none;font-family:'Barlow',sans-serif;margin-left:auto;width:200px}
+.si2:focus{border-color:rgba(240,64,96,.4)}
+.sc{max-height:400px;overflow-y:auto}
+.sc::-webkit-scrollbar{width:4px}.sc::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.ot thead th{text-align:left}.ot thead th.r{text-align:right}.ot tbody td.r{text-align:right}
+.ot tbody tr:hover{background:rgba(240,64,96,.04)}
+.db{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700}
+.dc{background:rgba(240,64,96,.2);color:var(--red)}.dw{background:rgba(240,112,48,.2);color:var(--org)}.dm{background:rgba(232,160,32,.2);color:var(--acc)}
+
+/* RECORDS */
+.rw{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.rh{padding:12px 18px;background:var(--s2);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rs{background:var(--s1);border:1px solid var(--bd);color:var(--txt);border-radius:6px;padding:6px 12px;font-size:13px;outline:none;font-family:'Barlow',sans-serif;width:240px}
+.rs:focus{border-color:rgba(232,160,32,.4)}
+.rcnt{color:var(--mut);font-size:12px;margin-left:auto}
+.rsc{max-height:480px;overflow-y:auto}
+.rsc::-webkit-scrollbar{width:4px}.rsc::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.rt thead{position:sticky;top:0;z-index:2}
+.rt thead th{text-align:left;font-size:10px;white-space:nowrap}
+.rt tbody td{padding:7px 12px;text-align:left}
+.sp{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.s0{background:rgba(34,201,122,.15);color:var(--grn)}.s1{background:rgba(240,64,96,.15);color:var(--red)}.s2{background:rgba(232,160,32,.15);color:var(--acc)}.s3{background:rgba(64,128,240,.15);color:var(--blu)}.s4{background:rgba(144,96,240,.15);color:var(--pur)}.s5{background:rgba(96,112,160,.15);color:var(--mut)}
+.fb{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.fb button{background:var(--s2);border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:5px 13px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif;transition:all .15s}
+.fb button:hover,.fb button.ac{background:rgba(232,160,32,.1);border-color:var(--acc);color:var(--acc)}
+footer{margin-top:40px;text-align:center;color:var(--mut);font-size:11px;letter-spacing:1px;border-top:1px solid var(--bd);padding-top:20px}
+footer a{color:var(--acc);text-decoration:none}
+.loadmsg{grid-column:1/-1;text-align:center;color:var(--mut);padding:36px 20px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;font-size:14px}
+.loadmsg.err{color:var(--red);border-color:rgba(240,64,96,.3)}
+.vt{display:flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.vt button{background:var(--s1);border:0;color:var(--mut);padding:6px 14px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif;transition:all .15s}
+.vt button.ac{background:rgba(232,160,32,.14);color:var(--acc)}
+.rt tbody tr[data-id],.ot tbody tr[data-id]{cursor:pointer}
+#cardwrap{padding:16px;max-height:640px;overflow-y:auto}
+#cardwrap::-webkit-scrollbar{width:4px}#cardwrap::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px 14px 12px 17px;cursor:pointer;transition:transform .15s,border-color .15s;position:relative;overflow:hidden}
+.cc:hover,.cc:focus{transform:translateY(-2px);border-color:rgba(232,160,32,.4);outline:none}
+.cc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.cc.st-done::before{background:var(--grn)}.cc.st-alert::before{background:var(--red)}
+.cc-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-flat{color:var(--acc2);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;margin-top:2px}
+.cc-stage{font-size:12px;font-weight:600;margin-top:9px;color:var(--acc)}
+.cc-stage.done{color:var(--grn)}.cc-stage.alert{color:var(--red)}
+.cd{display:flex;gap:4px;margin:9px 0 8px}
+.cd i{flex:1;height:5px;border-radius:3px;background:var(--bd)}
+.cd i.done{background:var(--grn)}.cd i.current{background:var(--acc)}.cd i.alert{background:var(--red)}
+.cc-foot{display:flex;justify-content:space-between;color:var(--mut);font-size:11px}
+.cc-foot b{color:var(--txt)}
+.more{display:block;margin:16px auto 0;background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.3);color:var(--acc);border-radius:8px;padding:8px 22px;font-size:12px;letter-spacing:1px;cursor:pointer;font-family:'Barlow',sans-serif}
+.more:hover{background:rgba(232,160,32,.22)}
+.mo{position:fixed;inset:0;background:rgba(5,8,14,.78);backdrop-filter:blur(3px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.mo.open{display:flex}
+.mp{position:relative;background:var(--s1);border:1px solid var(--bd);border-radius:16px;width:100%;max-width:600px;padding:24px 24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mx{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--mut);font-size:28px;cursor:pointer;line-height:1}
+.mx:hover{color:var(--txt)}
+.jh-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;letter-spacing:1px;color:var(--acc2);text-transform:uppercase;padding-right:30px;line-height:1.15}
+.jh-sub{color:var(--mut);font-size:13px;margin-top:3px}
+.jhead{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.5px;background:rgba(232,160,32,.15);color:var(--acc)}
+.jhead.done{background:rgba(34,201,122,.15);color:var(--grn)}.jhead.alert{background:rgba(240,64,96,.15);color:var(--red)}
+.jstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.jst{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.jst b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:19px;color:var(--txt);line-height:1.2}
+.jst span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.tl{margin-top:20px}
+.tli{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.tli:last-child{padding-bottom:0}
+.tli::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--bd)}
+.tli:last-child::before{display:none}
+.tli.done::before{background:var(--grn)}
+.tld{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--s2);border:2px solid var(--bd);z-index:1}
+.tli.pending .tld{opacity:.55}
+.tli.done .tld{background:rgba(34,201,122,.15);border-color:var(--grn);color:var(--grn);font-weight:700}
+.tli.current .tld{border-color:var(--acc);background:rgba(232,160,32,.12)}
+.tli.alert .tld{border-color:var(--red);background:rgba(240,64,96,.14);color:var(--red);font-weight:700}
+.tlb{flex:1;min-width:0;padding-top:4px}
+.tlt{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tli.pending .tlt{color:var(--mut)}
+.tlm{color:var(--mut);font-size:12px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.chip.ok{background:rgba(34,201,122,.15);color:var(--grn)}.chip.warn{background:rgba(232,160,32,.15);color:var(--acc)}.chip.bad{background:rgba(240,64,96,.15);color:var(--red)}.chip.neu{background:rgba(96,112,160,.15);color:var(--mut)}
+@media(max-width:560px){.mp{padding:20px 16px 24px}.jh-name{font-size:23px}.cgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div>
+    <h1>MELIZMA</h1>
+    <div class="hsub">Live Possession Operations Dashboard · Kiwale</div>
+  </div>
+  <div class="hright">
+    <div>
+      <div class="lbl">Last Refreshed</div>
+      <div class="ldate" id="ldate">Loading…</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge"><span class="dot"></span>Google Sheets Live</span>
+      <button class="rbtn" id="rbtn" onclick="doRefresh()"><span class="si">↻</span> Refresh</button>
+    </div>
+    <div class="status-line st-cached" id="statusLine">Initialising…</div>
+    <div class="countdown" id="countdown"></div>
+  </div>
+</header>
+
+<div class="kgrid" id="kg"><div class="loadmsg">Loading live data from Google Sheets…</div></div>
+
+<div class="sbox">
+  <div class="stitle">Possession Pipeline Flow</div>
+  <div class="pipe" id="pipe"></div>
+</div>
+
+<div class="tc">
+  <div>
+    <div class="stitle" style="margin-bottom:10px">Tower-wise Breakdown</div>
+    <div class="tw"><table id="wt"></table></div>
+  </div>
+  <div>
+    <div class="stitle" style="margin-bottom:10px">Engineering Overdue by Tower</div>
+    <div class="tw" style="padding:18px"><div id="owb"></div></div>
+  </div>
+</div>
+
+<div class="ow">
+  <div class="oh">
+    <h3 id="ohead">⚠ Engineering Overdue</h3>
+    <span class="ocnt" id="ocnt">0</span>
+    <input class="si2" type="text" id="os" placeholder="Search name / flat…">
+  </div>
+  <div class="sc">
+    <table class="ot">
+      <thead><tr><th>#</th><th>Customer Name</th><th>Tower</th><th>Flat</th><th>Payment Date</th><th class="r">Days Since Payment</th></tr></thead>
+      <tbody id="otb"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="stitle" style="margin-bottom:10px">All Customer Records</div>
+<div class="fb" id="fb"></div>
+<div class="rw">
+  <div class="rh">
+    <input class="rs" type="text" id="rs" placeholder="Search name, flat, tower…">
+    <div class="vt"><button id="vtT" class="ac">Table</button><button id="vtC">Customer Cards</button></div>
+    <span class="rcnt" id="rc"></span>
+  </div>
+  <div id="cardwrap" style="display:none"></div>
+  <div class="rsc" id="rsc">
+    <table class="rt">
+      <thead><tr><th>#</th><th>Customer Name</th><th>Tower</th><th>Flat</th><th>CRM Payment</th><th>Payment Date</th><th>Account</th><th>Engineering</th><th>Inspection</th><th>Quality Check</th><th>Facility / Poss.</th></tr></thead>
+      <tbody id="rtb"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>MELIZMA POSSESSION TRACKER &nbsp;|&nbsp;
+  <a href="https://docs.google.com/spreadsheets/d/1N2-7dMKSvbX9hIrddrdOLXUFzzFu8Q8KI70WMn3cmWo/" target="_blank">Open Google Sheet</a>
+  &nbsp;|&nbsp; Auto-refreshes every 5 minutes
+</footer>
+</div>
+
+<div class="mo" id="mo" aria-hidden="true">
+  <div class="mp" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <button class="mx" id="mx" aria-label="Close">×</button>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────
+const SHEET_ID      = '1N2-7dMKSvbX9hIrddrdOLXUFzzFu8Q8KI70WMn3cmWo';
+const API_URL       = 'https://script.google.com/macros/s/AKfycbxOfwctWV4ehc_roei1ulNXXt7wFhJx72h0hR11NkMeYie9Zpa40ytd8YFDh3oxALvFeg/exec';
+const ENGG_TAT_DAYS = 7;               // engineering must finish within this many days of CRM payment
+const ACC_TAT_DAYS  = 2;               // account confirmation within 48 hours of payment
+const REFRESH_MS    = 5 * 60 * 1000;   // 5 minutes
+
+let allRecs = [], allOvd = [], activeTower = 'All';
+let nextRefresh = Date.now() + REFRESH_MS;
+let isRefreshing = false;
+let viewMode = 'table', cardLimit = 60, openKey = null;
+
+// ─── HELPERS ──────────────────────────────────────────────────────
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function pill(v) {
+  if (!v) return '<span class="sp s5">—</span>';
+  const m = {RECEIVED:'s0',DONE:'s0',PASS:'s0',NOTDONE:'s1',FAIL:'s1',PENDING:'s2',POSSDONE:'s3',READY:'s4'};
+  const l = {RECEIVED:'Received',DONE:'Done',PASS:'QC Pass',NOTDONE:'Not Done',FAIL:'Not Okay',PENDING:'Pending',POSSDONE:'Poss Done',READY:'Ready'};
+  return `<span class="sp ${m[v]||'s5'}">${esc(l[v]||v)}</span>`;
+}
+
+function towerLabel(t) { return t ? `Tower ${t}` : 'No Tower'; }
+
+function parseDate(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);          // dd/mm/yyyy (India)
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, +m[2]-1, +m[1]); }
+  if (/^\d+(\.\d+)?$/.test(s) && parseFloat(s) > 40000) {              // Excel / Sheets serial
+    const d = new Date(Math.round((parseFloat(s) - 25569) * 86400000));
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function ymd(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function dstr(v) { const d = parseDate(v); return d && d.getFullYear() > 2000 ? ymd(d) : ''; }
+
+function fmtDate(s) {
+  const d = parseDate(s);
+  if (!d) return '—';
+  return d.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('statusLine');
+  el.className = `status-line st-${type}`;
+  el.textContent = msg;
+}
+
+// Normalise any status text from the sheet into a small set of codes
+function norm(v) {
+  if (v === null || v === undefined || v === '') return '';
+  const s = String(v).trim().toUpperCase().replace(/\s+/g, '');
+  if (!s) return '';
+  if (s.includes('NOTDONE')) return 'NOTDONE';
+  if (/POSS(ESSION)?DONE/.test(s)) return 'POSSDONE';
+  if (/NOT.?O(K|A)/.test(s)) return 'FAIL';                // NOT OK / NOT OKAY / NOT OAKY
+  if (s.includes('PASS')) return 'PASS';                   // QUALITY PASS
+  if (s.includes('FAIL') || s.includes('REJECT')) return 'FAIL';
+  if (s.includes('DONE')) return 'DONE';                   // DONE / INSPECTION DONE
+  if (s.includes('READY')) return 'READY';
+  if (s.includes('PENDING')) return 'PENDING';
+  if (s.includes('RECEIVED')) return 'RECEIVED';
+  return s;
+}
+
+// ─── PARSE APPS SCRIPT RESPONSE ───────────────────────────────────
+// Melizma sheet: A Sr | B Customer | C Tower | D Flat | E CRM | F CRM date | G Account | H Acc date
+//                I Engg | J Engg date | K Delay | L Inspection | M Quality Check | N QC date | O Facility | P Fac date
+// Customer / Tower / Flat are found by header text; the status columns follow Flat in a fixed pattern.
+function parseAppsData(rows) {
+  let hi = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].some(c => String(c).trim().toUpperCase().startsWith('CUSTOMER'))) { hi = i; break; }
+  }
+  if (hi < 0 && rows.length > 10) hi = 9;          // sheet header sits on row 10
+  if (hi < 0) return null;
+
+  const hdr  = rows[hi].map(c => String(c).toUpperCase().replace(/\s+/g, ' ').trim());
+  const find = k => hdr.findIndex(h => h.includes(k));
+  let ci = find('CUSTOMER'); if (ci < 0) ci = 1;
+  let ti = find('TOWER');    if (ti < 0) ti = 2;
+  let fi = find('FLAT');     if (fi < 0) fi = 3;
+  const b = fi + 1;
+  const C = {crm:b, crmDate:b+1, acc:b+2, accDate:b+3, engg:b+4, enggDate:b+5, insp:b+7, qc:b+8, qcDate:b+9, fac:b+10, facDate:b+11};
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const records = [];
+
+  for (let i = hi + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = String(r[ci] || '').trim();
+    if (!name || !isNaN(Number(name))) continue;
+
+    const d = parseDate(r[C.crmDate]);
+    const okDate = d && d.getFullYear() > 2000 ? d : null;
+
+    records.push({
+      id:       records.length,
+      sr:       String(r[0] || (i - hi)).replace(/\.0$/, ''),
+      customer: name,
+      tower:    String(r[ti] || '').trim().toUpperCase().replace(/^TOWER\s*/, ''),
+      flat:     String(r[fi] || '').trim().replace(/\.0$/, ''),
+      crm:      norm(r[C.crm]),
+      crm_date: okDate ? ymd(okDate) : '',
+      account:  norm(r[C.acc]),
+      engg:     norm(r[C.engg]),
+      insp:     norm(r[C.insp]),
+      qc:       norm(r[C.qc]),
+      facility: norm(r[C.fac]),
+      days:     okDate ? Math.round((today - okDate) / 86400000) : null,
+      acc_date:  dstr(r[C.accDate]),
+      engg_date: dstr(r[C.enggDate]),
+      qc_date:   dstr(r[C.qcDate]),
+      fac_date:  dstr(r[C.facDate]),
+    });
+  }
+  return records;
+}
+
+// ─── FETCH FROM APPS SCRIPT (JSONP first, plain fetch as backup) ───
+function jsonp(url, ms = 12000) {
+  return new Promise((resolve, reject) => {
+    const cb = '__mz' + Date.now() + Math.floor(Math.random() * 1e4);
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, ms);
+    function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+    window[cb] = data => { cleanup(); resolve(data); };
+    s.onerror = () => { cleanup(); reject(new Error('JSONP load failed')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb + '&_=' + Date.now();
+    document.head.appendChild(s);
+  });
+}
+
+function rowsFrom(j) {
+  if (Array.isArray(j)) return j;
+  if (j && Array.isArray(j.data)) return j.data;
+  throw new Error('Unexpected response format');
+}
+
+async function fetchLive() {
+  try {
+    return rowsFrom(await jsonp(API_URL));
+  } catch (e1) {
+    console.warn('JSONP failed, trying fetch:', e1);
+    const res = await fetch(API_URL + '?_=' + Date.now(), { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return rowsFrom(await res.json());
+  }
+}
+
+// ─── REFRESH ──────────────────────────────────────────────────────
+async function doRefresh() {
+  if (isRefreshing) return;
+  isRefreshing = true;
+  const btn = document.getElementById('rbtn');
+  btn.classList.add('spinning'); btn.disabled = true;
+  setStatus('cached', '⟳ Fetching live data from Google Sheets…');
+
+  try {
+    const rows = await fetchLive();
+    const recs = parseAppsData(rows);
+    if (!recs || recs.length === 0) throw new Error('No records parsed');
+
+    render(recs);
+    const now = new Date();
+    document.getElementById('ldate').textContent =
+      now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) + ' · ' +
+      now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    setStatus('live', `✓ Live — ${recs.length} records from Google Sheets`);
+  } catch (e) {
+    console.error('Live fetch failed:', e);
+    if (allRecs.length) {
+      setStatus('err', '⚠ Could not reach Google Sheet — showing last data');
+    } else {
+      setStatus('err', '⚠ Could not load data from Google Sheet');
+      document.getElementById('kg').innerHTML =
+        '<div class="loadmsg err">Could not load data. Check that the Apps Script web app is deployed with access set to “Anyone”, then press Refresh.</div>';
+    }
+  }
+
+  nextRefresh = Date.now() + REFRESH_MS;
+  btn.classList.remove('spinning'); btn.disabled = false;
+  isRefreshing = false;
+}
+
+// ─── RENDER DASHBOARD ─────────────────────────────────────────────
+function render(records) {
+  allRecs = records;
+  allOvd  = records
+    .filter(r => r.crm === 'RECEIVED' && r.engg !== 'DONE' && r.days !== null && r.days > ENGG_TAT_DAYS)
+    .sort((a, b) => b.days - a.days);
+
+  const tot  = records.length;
+  const crm  = records.filter(r => r.crm === 'RECEIVED').length;
+  const acc  = records.filter(r => r.account === 'RECEIVED').length;
+  const eng  = records.filter(r => r.engg === 'DONE').length;
+  const enp  = records.filter(r => r.crm === 'RECEIVED' && r.engg !== 'DONE').length;
+  const ins  = records.filter(r => r.insp === 'DONE').length;
+  const qpa  = records.filter(r => r.qc === 'PASS').length;
+  const qfl  = records.filter(r => r.qc === 'FAIL').length;
+  const fac  = records.filter(r => ['DONE','POSSDONE','READY'].includes(r.facility)).length;
+  const pos  = records.filter(r => r.facility === 'POSSDONE').length;
+  const fr   = records.filter(r => r.facility === 'READY').length;
+  const pc   = n => tot ? Math.round(n / tot * 100) : 0;
+
+  document.getElementById('ohead').textContent = `⚠ Engineering Overdue (>${ENGG_TAT_DAYS} Days from Payment)`;
+
+  // ── KPI CARDS ──
+  const kg = document.getElementById('kg'); kg.innerHTML = '';
+  [
+    {cls:'c1',icon:'💰',v:crm,lbl:'CRM Payment\nReceived', sub:`of ${tot} total`,           col:'var(--blu)', pct:pc(crm)},
+    {cls:'c2',icon:'🏦',v:acc,lbl:'Account\nConfirmed',    sub:`of ${crm} CRM received`,    col:'var(--pur)', pct:crm ? Math.round(acc/crm*100) : 0},
+    {cls:'c3',icon:'🔧',v:eng,lbl:'Engg Work\nDone',       sub:`${enp} still pending`,      col:'var(--grn)', pct:pc(eng)},
+    {cls:'c4',icon:'🔍',v:ins,lbl:'Inspection\nDone',      sub:`of ${eng} engg done`,       col:'var(--acc)', pct:pc(ins)},
+    {cls:'c7',icon:'✅',v:qpa,lbl:'Quality\nPassed',       sub:`${qfl} not okay`,           col:'var(--acc2)',pct:pc(qpa)},
+    {cls:'c5',icon:'🏢',v:fac,lbl:'Facility\nCleared',     sub:'Incl. Ready & Done',        col:'var(--org)', pct:pc(fac)},
+    {cls:'c6',icon:'🎉',v:pos,lbl:'Possession\nDone',      sub:`${fr} ready to handover`,   col:'var(--grn)', pct:pc(pos)},
+    {cls:'al',icon:'⚠️',v:allOvd.length,lbl:`Engg Overdue\n>${ENGG_TAT_DAYS} Days`,sub:'Needs immediate action',col:'var(--red)',pct:null},
+  ].forEach(k => {
+    const d = document.createElement('div');
+    d.className = `kc ${k.cls}`;
+    const prog = k.pct !== null
+      ? `<div class="pb"><div class="prow"><span>Completion</span><b>${k.pct}%</b></div><div class="pbt"><div class="pbf" style="width:${k.pct}%;background:${k.col}"></div></div></div>`
+      : '';
+    d.innerHTML = `<span class="ki">${k.icon}</span><div class="kv">${k.v}</div><div class="kl">${k.lbl.replace('\n','<br>')}</div><div class="ks"><span>${k.sub}</span></div>${prog}`;
+    kg.appendChild(d);
+  });
+
+  // ── PIPELINE ──
+  const steps = [
+    {l:'CRM\nReceived',      v:crm, c:'var(--blu)'},
+    {l:'Account\nConfirmed', v:acc, c:'var(--pur)'},
+    {l:'Engg\nDone',         v:eng, c:'var(--grn)'},
+    {l:'Inspection\nDone',   v:ins, c:'var(--acc)'},
+    {l:'Quality\nPassed',    v:qpa, c:'var(--acc2)'},
+    {l:'Facility\nReady',    v:fac, c:'var(--org)'},
+    {l:'Possession\nDone',   v:pos, c:'var(--grn)'},
+  ];
+  const pe = document.getElementById('pipe'); pe.innerHTML = '';
+  steps.forEach((s, i) => {
+    const pct = i === 0 ? (crm ? 100 : 0) : (crm ? Math.round(s.v / crm * 100) : 0);
+    const d = document.createElement('div'); d.className = 'ps';
+    d.innerHTML = `<div class="psi"><div class="pn" style="color:${s.c}">${s.v}</div><div class="pl">${s.l.replace('\n','<br>')}</div><div class="pp"><b>${pct}%</b> of pipeline</div></div>`;
+    pe.appendChild(d);
+    if (i < steps.length - 1) { const a = document.createElement('div'); a.className = 'parr'; a.textContent = '›'; pe.appendChild(a); }
+  });
+
+  // ── TOWER LIST (from the data itself) ──
+  const towers = [...new Set(records.map(r => r.tower))]
+    .sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, undefined, {numeric:true}));
+
+  // ── TOWER TABLE ──
+  const ws = {};
+  towers.forEach(t => ws[t] = {t:0,c:0,a:0,ed:0,ep:0,i:0,q:0,p:0});
+  records.forEach(r => {
+    const w = ws[r.tower];
+    w.t++;
+    if (r.crm === 'RECEIVED')                          w.c++;
+    if (r.account === 'RECEIVED')                      w.a++;
+    if (r.engg === 'DONE')                             w.ed++;
+    if (r.crm === 'RECEIVED' && r.engg !== 'DONE')     w.ep++;
+    if (r.insp === 'DONE')                             w.i++;
+    if (r.qc === 'PASS')                               w.q++;
+    if (r.facility === 'POSSDONE')                     w.p++;
+  });
+  const T = {t:0,c:0,a:0,ed:0,ep:0,i:0,q:0,p:0};
+  let wh = `<thead><tr><th>Tower</th><th>Total</th><th>CRM Paid</th><th>Account</th><th>Engg Done</th><th>Pending</th><th>Inspection</th><th>QC Pass</th><th>Poss Done</th></tr></thead><tbody>`;
+  towers.forEach(t => {
+    const d = ws[t]; Object.keys(T).forEach(k => T[k] += d[k]);
+    wh += `<tr><td>${esc(towerLabel(t))}</td><td class="vb">${d.t}</td><td class="vg">${d.c}</td><td class="vp">${d.a}</td><td class="vg">${d.ed}</td><td class="${d.ep>0?'vr':'vm'}">${d.ep}</td><td class="va">${d.i}</td><td class="va">${d.q}</td><td class="vb">${d.p}</td></tr>`;
+  });
+  wh += `</tbody><tfoot><tr><td>TOTAL</td><td class="vb">${T.t}</td><td class="vg">${T.c}</td><td class="vp">${T.a}</td><td class="vg">${T.ed}</td><td class="vr">${T.ep}</td><td class="va">${T.i}</td><td class="va">${T.q}</td><td class="vb">${T.p}</td></tr></tfoot>`;
+  document.getElementById('wt').innerHTML = wh;
+
+  // ── OVERDUE BY TOWER BAR ──
+  const om = {};
+  allOvd.forEach(o => { om[o.tower] = (om[o.tower] || 0) + 1; });
+  const mx = Math.max(...Object.values(om), 1);
+  document.getElementById('owb').innerHTML =
+    towers.filter(t => om[t]).sort((a, b) => om[b] - om[a]).map(t =>
+      `<div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--acc2)">${esc(towerLabel(t))}</span>
+          <span style="color:var(--red);font-weight:700;font-size:13px">${om[t]} flats</span>
+        </div>
+        <div style="height:6px;background:var(--bd);border-radius:3px;overflow:hidden">
+          <div style="width:${Math.round(om[t]/mx*100)}%;height:100%;background:linear-gradient(90deg,var(--red),var(--org));border-radius:3px"></div>
+        </div>
+      </div>`
+    ).join('') || '<div style="color:var(--mut);text-align:center;padding:20px">No overdue flats 🎉</div>';
+
+  document.getElementById('ocnt').textContent = allOvd.length;
+
+  // ── FILTER BUTTONS ──
+  if (activeTower !== 'All' && !towers.includes(activeTower)) activeTower = 'All';
+  const fb = document.getElementById('fb'); fb.innerHTML = '';
+  ['All', ...towers].forEach(t => {
+    const b = document.createElement('button');
+    b.textContent = t === 'All' ? 'All Towers' : towerLabel(t);
+    if (t === activeTower) b.classList.add('ac');
+    b.onclick = () => {
+      document.querySelectorAll('.fb button').forEach(x => x.classList.remove('ac'));
+      b.classList.add('ac'); activeTower = t; cardLimit = 60; renderRecs();
+    };
+    fb.appendChild(b);
+  });
+
+  renderOvd(document.getElementById('os').value.toLowerCase());
+  renderRecs();
+  refreshJourney();
+}
+
+// ─── OVERDUE TABLE ────────────────────────────────────────────────
+function renderOvd(f = '') {
+  const rows = allOvd.filter(o =>
+    !f || o.customer.toLowerCase().includes(f) ||
+    String(o.flat).toLowerCase().includes(f) || o.tower.toLowerCase().includes(f)
+  );
+  document.getElementById('otb').innerHTML = rows.map((o, i) => {
+    const cls = o.days > 20 ? 'dc' : o.days > 14 ? 'dw' : 'dm';
+    return `<tr data-id="${o.id}" title="View possession journey">
+      <td style="color:var(--mut)">${i+1}</td>
+      <td style="font-weight:500">${esc(o.customer)}</td>
+      <td><span style="background:rgba(232,160,32,.1);color:var(--acc);border-radius:4px;padding:2px 7px;font-weight:700;font-size:12px">${esc(towerLabel(o.tower))}</span></td>
+      <td style="font-weight:600">${esc(o.flat)}</td>
+      <td style="color:var(--mut);font-size:12px">${fmtDate(o.crm_date)}</td>
+      <td class="r"><span class="db ${cls}">${o.days}d</span></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:20px">No matching records</td></tr>`;
+}
+
+// ─── POSSESSION JOURNEY ───────────────────────────────────────────
+const STAGES = [
+  {k:'crm',      t:'CRM Payment Received', ico:'💰'},
+  {k:'account',  t:'Account Confirmation', ico:'🏦'},
+  {k:'engg',     t:'Engineering Work',     ico:'🔧'},
+  {k:'insp',     t:'Inspection',           ico:'🔍'},
+  {k:'qc',       t:'Quality Check',        ico:'✅'},
+  {k:'facility', t:'Facility Clearance',   ico:'🏢'},
+  {k:'poss',     t:'Possession Handover',  ico:'🎉'},
+];
+// Which open stage counts as "current". Engineering starts at payment; accounts runs in parallel and gates the final handover.
+const CUR_ORDER = ['crm','engg','insp','qc','facility','account','poss'];
+
+function dayDiff(a, b) {
+  const x = parseDate(a), y = parseDate(b);
+  return (x && y) ? Math.round((y - x) / 86400000) : null;
+}
+
+function journey(r) {
+  const sofar = r.days;
+  const done = {
+    crm:      r.crm === 'RECEIVED',
+    account:  r.account === 'RECEIVED',
+    engg:     r.engg === 'DONE',
+    insp:     r.insp === 'DONE',
+    qc:       r.qc === 'PASS',
+    facility: ['DONE','POSSDONE','READY'].includes(r.facility),
+    poss:     r.facility === 'POSSDONE',
+  };
+  const dates = {crm:r.crm_date, account:r.acc_date, engg:r.engg_date, insp:'', qc:r.qc_date, facility:r.fac_date, poss:done.poss ? r.fac_date : ''};
+  const cur = CUR_ORDER.find(k => !done[k]) || null;
+  const paid = done.crm && sofar !== null;
+
+  const stages = STAGES.map(S => {
+    const k = S.k, d = dates[k];
+    const fromPay = (k !== 'crm' && r.crm_date && d) ? dayDiff(r.crm_date, d) : null;
+    let chip = null;
+
+    if (k === 'account') {
+      if (done[k] && fromPay !== null) chip = fromPay <= ACC_TAT_DAYS ? ['ok','Within 48h TAT'] : ['warn',`Late by ${fromPay - ACC_TAT_DAYS}d`];
+      else if (!done[k] && paid && sofar > ACC_TAT_DAYS) chip = ['bad',`Past 48h TAT · ${sofar}d`];
+    } else if (k === 'engg') {
+      if (done[k] && fromPay !== null) chip = fromPay <= ENGG_TAT_DAYS ? ['ok',`Within ${ENGG_TAT_DAYS}d TAT`] : ['warn',`Late by ${fromPay - ENGG_TAT_DAYS}d`];
+      else if (!done[k] && paid) chip = sofar > ENGG_TAT_DAYS ? ['bad',`Overdue by ${sofar - ENGG_TAT_DAYS}d`] : ['neu',`Day ${sofar} of ${ENGG_TAT_DAYS}d TAT`];
+    } else if (k === 'qc' && r.qc === 'FAIL') {
+      chip = ['bad','Not okay — fix needed'];
+    } else if (k === 'facility' && r.facility === 'READY') {
+      chip = ['ok','Ready to hand over'];
+    }
+
+    const alert = !done[k] && chip && chip[0] === 'bad';
+    const state = done[k] ? 'done' : alert ? 'alert' : (k === cur ? 'current' : 'pending');
+
+    let meta;
+    if (done[k]) {
+      meta = d ? fmtDate(d) + (fromPay !== null ? ` · Day ${fromPay} from payment` : '') : (k === 'insp' ? 'Completed' : 'Date not recorded');
+    } else if (k === 'crm') meta = 'Awaiting payment';
+    else meta = (k === cur) ? 'Current stage' : 'Waiting';
+
+    const status = k === 'poss'
+      ? (done.poss ? '<span class="sp s3">Handed Over</span>' : '<span class="sp s5">Pending</span>')
+      : pill(r[{crm:'crm',account:'account',engg:'engg',insp:'insp',qc:'qc',facility:'facility'}[k]]);
+
+    return {k, title:S.t, ico:S.ico, state, meta, chip, status};
+  });
+
+  let headline, hs = 'work';
+  if (done.poss) { headline = 'Possession Done'; hs = 'done'; }
+  else if (cur === 'crm') headline = 'Awaiting CRM payment';
+  else if (cur === 'engg') {
+    if (sofar !== null && sofar > ENGG_TAT_DAYS) { headline = `Engineering overdue · ${sofar - ENGG_TAT_DAYS}d`; hs = 'alert'; }
+    else headline = 'Engineering in progress';
+  }
+  else if (cur === 'insp') headline = 'Awaiting inspection';
+  else if (cur === 'qc') { if (r.qc === 'FAIL') { headline = 'Quality not okay — fix needed'; hs = 'alert'; } else headline = 'Awaiting quality check'; }
+  else if (cur === 'facility') headline = 'Awaiting facility clearance';
+  else if (cur === 'account') headline = 'Awaiting account confirmation';
+  else headline = 'Ready for handover';
+
+  const count = Object.values(done).filter(Boolean).length;
+  let elapsed = '—', elapsedLbl = 'Since payment';
+  if (done.poss && r.crm_date && r.fac_date) { const n = dayDiff(r.crm_date, r.fac_date); if (n !== null) { elapsed = n + 'd'; elapsedLbl = 'Payment → possession'; } }
+  else if (sofar !== null) elapsed = sofar + 'd';
+
+  return {stages, headline, hs, count, total:STAGES.length, elapsed, elapsedLbl};
+}
+
+function journeyHTML(r) {
+  const j = journey(r);
+  const items = j.stages.map(s => {
+    const dot = s.state === 'done' ? '✓' : s.state === 'alert' ? '!' : s.ico;
+    const chip = s.chip ? `<span class="chip ${s.chip[0]}">${esc(s.chip[1])}</span>` : '';
+    return `<div class="tli ${s.state}">
+      <div class="tld">${dot}</div>
+      <div class="tlb">
+        <div class="tlt">${esc(s.title)} ${s.status}</div>
+        <div class="tlm"><span>${esc(s.meta)}</span>${chip}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="jh-name" id="mtitle">${esc(r.customer)}</div>
+    <div class="jh-sub">${esc(towerLabel(r.tower))} · Flat ${esc(r.flat || '—')}</div>
+    <div class="jhead ${j.hs}">${esc(j.headline)}</div>
+    <div class="jstats">
+      <div class="jst"><b>${r.crm_date ? fmtDate(r.crm_date) : '—'}</b><span>Payment date</span></div>
+      <div class="jst"><b>${j.elapsed}</b><span>${j.elapsedLbl}</span></div>
+      <div class="jst"><b>${j.count} / ${j.total}</b><span>Stages complete</span></div>
+    </div>
+    <div class="tl">${items}</div>`;
+}
+
+function recKey(r) { return r.customer + '|' + r.tower + '|' + r.flat; }
+
+function openJourney(id) {
+  const r = allRecs[id];
+  if (!r) return;
+  openKey = recKey(r);
+  document.getElementById('mbody').innerHTML = journeyHTML(r);
+  const mo = document.getElementById('mo');
+  mo.classList.add('open'); mo.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  mo.scrollTop = 0;
+}
+
+function closeJourney() {
+  const mo = document.getElementById('mo');
+  mo.classList.remove('open'); mo.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  openKey = null;
+}
+
+// After a live refresh, update the open journey in place (or close it if the customer is gone)
+function refreshJourney() {
+  if (!openKey) return;
+  const r = allRecs.find(x => recKey(x) === openKey);
+  if (r) document.getElementById('mbody').innerHTML = journeyHTML(r);
+  else closeJourney();
+}
+
+// ─── ALL RECORDS (TABLE + CUSTOMER CARDS) ─────────────────────────
+function cardHTML(r) {
+  const j = journey(r);
+  const dots = j.stages.map(s => `<i class="${s.state}" title="${esc(s.title)}"></i>`).join('');
+  return `<div class="cc st-${j.hs}" data-id="${r.id}" tabindex="0" role="button" aria-label="View possession journey of ${esc(r.customer)}">
+    <div class="cc-top"><div class="cc-name" title="${esc(r.customer)}">${esc(r.customer)}</div></div>
+    <div class="cc-flat">${esc(towerLabel(r.tower))} · Flat ${esc(r.flat || '—')}</div>
+    <div class="cc-stage ${j.hs}">${esc(j.headline)}</div>
+    <div class="cd">${dots}</div>
+    <div class="cc-foot"><span>${r.crm_date ? 'Paid ' + fmtDate(r.crm_date) : 'Payment pending'}</span><b>${j.count}/${j.total}</b></div>
+  </div>`;
+}
+
+function renderRecs() {
+  const s = (document.getElementById('rs').value || '').toLowerCase();
+  const rows = allRecs.filter(r => {
+    const mt = activeTower === 'All' || r.tower === activeTower;
+    const ms = !s || r.customer.toLowerCase().includes(s) || String(r.flat).toLowerCase().includes(s) || r.tower.toLowerCase().includes(s);
+    return mt && ms;
+  });
+  document.getElementById('rc').textContent = `${rows.length} records`;
+
+  const tbl = document.getElementById('rsc'), cw = document.getElementById('cardwrap');
+  document.getElementById('vtT').classList.toggle('ac', viewMode === 'table');
+  document.getElementById('vtC').classList.toggle('ac', viewMode === 'cards');
+
+  if (viewMode === 'cards') {
+    tbl.style.display = 'none'; cw.style.display = 'block';
+    const shown = rows.slice(0, cardLimit);
+    const left = rows.length - shown.length;
+    cw.innerHTML = rows.length
+      ? `<div class="cgrid">${shown.map(cardHTML).join('')}</div>` + (left > 0 ? `<button class="more">Show more (${left} left)</button>` : '')
+      : '<div style="color:var(--mut);text-align:center;padding:30px">No matching customers</div>';
+    return;
+  }
+
+  tbl.style.display = ''; cw.style.display = 'none';
+  document.getElementById('rtb').innerHTML = rows.map((r, i) => `<tr data-id="${r.id}" title="View possession journey">
+    <td style="color:var(--mut);font-size:11px">${i+1}</td>
+    <td style="font-weight:500;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.customer)}">${esc(r.customer)}</td>
+    <td><span style="color:var(--acc2);font-weight:700">${esc(towerLabel(r.tower))}</span></td>
+    <td style="font-weight:600">${esc(r.flat)}</td>
+    <td>${pill(r.crm)}</td>
+    <td style="color:var(--mut);font-size:11px;white-space:nowrap">${fmtDate(r.crm_date)}</td>
+    <td>${pill(r.account)}</td>
+    <td>${pill(r.engg)}</td>
+    <td>${pill(r.insp)}</td>
+    <td>${pill(r.qc)}</td>
+    <td>${pill(r.facility)}</td>
+  </tr>`).join('');
+}
+
+// ─── COUNTDOWN TIMER ──────────────────────────────────────────────
+setInterval(() => {
+  const rem = Math.max(0, Math.round((nextRefresh - Date.now()) / 1000));
+  const m = Math.floor(rem / 60), s = rem % 60;
+  const el = document.getElementById('countdown');
+  if (el) el.textContent = rem > 0 ? `Next auto-refresh in ${m}:${String(s).padStart(2,'0')}` : '';
+  if (rem === 0 && !isRefreshing) { nextRefresh = Date.now() + REFRESH_MS; doRefresh(); }
+}, 1000);
+
+// ─── EVENTS ───────────────────────────────────────────────────────
+document.getElementById('os').addEventListener('input', e => renderOvd(e.target.value.toLowerCase()));
+document.getElementById('rs').addEventListener('input', () => { cardLimit = 60; renderRecs(); });
+document.getElementById('vtT').addEventListener('click', () => { viewMode = 'table'; renderRecs(); });
+document.getElementById('vtC').addEventListener('click', () => { viewMode = 'cards'; renderRecs(); });
+['rtb','otb'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) openJourney(+tr.dataset.id);
+}));
+document.getElementById('cardwrap').addEventListener('click', e => {
+  if (e.target.closest('.more')) { cardLimit += 60; renderRecs(); return; }
+  const c = e.target.closest('.cc');
+  if (c) openJourney(+c.dataset.id);
+});
+document.getElementById('cardwrap').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const c = e.target.closest('.cc');
+  if (c) { e.preventDefault(); openJourney(+c.dataset.id); }
+});
+document.getElementById('mx').addEventListener('click', closeJourney);
+document.getElementById('mo').addEventListener('click', e => { if (e.target.id === 'mo') closeJourney(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && openKey) closeJourney(); });
+
+// ─── INIT ─────────────────────────────────────────────────────────
+setStatus('cached', 'Fetching live data…');
+doRefresh();
+</script>
+</body>
+</html>
