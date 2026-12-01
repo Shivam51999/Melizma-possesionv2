@@ -6,7 +6,7 @@
 <title>MELIZMA — Live Possession Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0d14;--s1:#111520;--s2:#161c2a;--bd:#1e2840;--acc:#e8a020;--acc2:#f0c060;--grn:#22c97a;--red:#f04060;--blu:#4080f0;--pur:#9060f0;--org:#f07030;--txt:#dce4f5;--mut:#6070a0}
+:root{--bg:#ffffff;--s1:#ffffff;--s2:#f5f7fb;--bd:#e3e8f0;--acc:#c97a0a;--acc2:#a35f00;--tea:#0e8f9c;--grn:#16a361;--red:#dc2f4f;--blu:#2f6fe0;--pur:#7a4fe0;--org:#e0601f;--txt:#1c2433;--mut:#66728c}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(232,160,32,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,160,32,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
@@ -42,12 +42,12 @@ h1{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;lett
 .kc:hover{transform:translateY(-3px);border-color:rgba(232,160,32,.3)}
 .kc.al:hover{border-color:rgba(240,64,96,.4)}
 .kc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.c1::before{background:var(--blu)}.c2::before{background:var(--pur)}.c3::before{background:var(--grn)}.c4::before{background:var(--acc)}.c5::before{background:var(--org)}.c6::before{background:var(--grn)}.c7::before{background:var(--acc2)}.al::before{background:var(--red)}
+.c1::before{background:var(--blu)}.c2::before{background:var(--pur)}.c3::before{background:var(--grn)}.c4::before{background:var(--acc)}.c5::before{background:var(--org)}.c6::before{background:var(--grn)}.c7::before{background:var(--tea)}.al::before{background:var(--red)}
 .kc:nth-child(1){animation-delay:.05s}.kc:nth-child(2){animation-delay:.1s}.kc:nth-child(3){animation-delay:.15s}.kc:nth-child(4){animation-delay:.2s}.kc:nth-child(5){animation-delay:.25s}.kc:nth-child(6){animation-delay:.3s}.kc:nth-child(7){animation-delay:.35s}.kc:nth-child(8){animation-delay:.4s}
 @keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 .ki{font-size:18px;margin-bottom:8px;display:block}
 .kv{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;line-height:1;margin-bottom:3px;transition:all .4s}
-.c1 .kv{color:var(--blu)}.c2 .kv{color:var(--pur)}.c3 .kv{color:var(--grn)}.c4 .kv{color:var(--acc)}.c5 .kv{color:var(--org)}.c6 .kv{color:var(--grn)}.c7 .kv{color:var(--acc2)}.al .kv{color:var(--red)}
+.c1 .kv{color:var(--blu)}.c2 .kv{color:var(--pur)}.c3 .kv{color:var(--grn)}.c4 .kv{color:var(--acc)}.c5 .kv{color:var(--org)}.c6 .kv{color:var(--grn)}.c7 .kv{color:var(--tea)}.al .kv{color:var(--red)}
 .kl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:600;line-height:1.3}
 .ks{margin-top:9px;padding-top:9px;border-top:1px solid var(--bd);font-size:11px;color:var(--mut)}
 .ks span{color:var(--txt);font-weight:600}
@@ -117,6 +117,13 @@ tfoot td:first-child{text-align:left;color:var(--mut);font-size:11px;letter-spac
 .fb button:hover,.fb button.ac{background:rgba(232,160,32,.1);border-color:var(--acc);color:var(--acc)}
 footer{margin-top:40px;text-align:center;color:var(--mut);font-size:11px;letter-spacing:1px;border-top:1px solid var(--bd);padding-top:20px}
 footer a{color:var(--acc);text-decoration:none}
+body::before{display:none}
+.parr{color:#b9c2d3}
+.kc,.sbox,.tw,.rw,.ow{box-shadow:0 1px 3px rgba(20,28,45,.06)}
+.cd i{background:#d5dbe8}
+.tli::before{background:#d5dbe8}
+.tld{border-color:#cfd6e4}
+.pbt{background:#e7ebf3}
 .loadmsg{grid-column:1/-1;text-align:center;color:var(--mut);padding:36px 20px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;font-size:14px}
 .loadmsg.err{color:var(--red);border-color:rgba(240,64,96,.3)}
 .vt{display:flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
@@ -141,7 +148,7 @@ footer a{color:var(--acc);text-decoration:none}
 .cc-foot b{color:var(--txt)}
 .more{display:block;margin:16px auto 0;background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.3);color:var(--acc);border-radius:8px;padding:8px 22px;font-size:12px;letter-spacing:1px;cursor:pointer;font-family:'Barlow',sans-serif}
 .more:hover{background:rgba(232,160,32,.22)}
-.mo{position:fixed;inset:0;background:rgba(5,8,14,.78);backdrop-filter:blur(3px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.mo{position:fixed;inset:0;background:rgba(20,28,45,.5);backdrop-filter:blur(3px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
 .mo.open{display:flex}
 .mp{position:relative;background:var(--s1);border:1px solid var(--bd);border-radius:16px;width:100%;max-width:600px;padding:24px 24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .mx{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--mut);font-size:28px;cursor:pointer;line-height:1}
@@ -172,6 +179,19 @@ footer a{color:var(--acc);text-decoration:none}
 .chip{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11px;font-weight:600}
 .chip.ok{background:rgba(34,201,122,.15);color:var(--grn)}.chip.warn{background:rgba(232,160,32,.15);color:var(--acc)}.chip.bad{background:rgba(240,64,96,.15);color:var(--red)}.chip.neu{background:rgba(96,112,160,.15);color:var(--mut)}
 @media(max-width:560px){.mp{padding:20px 16px 24px}.jh-name{font-size:23px}.cgrid{grid-template-columns:1fr}}
+.ff{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 14px;background:var(--s2);border:1px solid var(--bd);border-radius:10px}
+.ff label,.ff .fd>span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600}
+.ff select,.ff input{background:var(--s1);border:1px solid var(--bd);color:var(--txt);border-radius:6px;padding:6px 10px;font-size:13px;font-family:'Barlow',sans-serif;outline:none;text-transform:none;letter-spacing:0}
+.ff select{margin-left:6px;min-width:210px}
+.ff select:focus,.ff input:focus{border-color:var(--acc)}
+.ff input[type=number]{width:74px}
+.fd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fchips{display:flex;gap:5px;flex-wrap:wrap}
+.fchips button{background:var(--s1);border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif;transition:all .15s}
+.fchips button:hover,.fchips button.ac{background:rgba(201,122,10,.12);border-color:var(--acc);color:var(--acc)}
+.fclear{margin-left:auto;background:var(--s1);border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif}
+.fclear:hover{border-color:var(--red);color:var(--red)}
+@media(max-width:700px){.ff select{min-width:0;width:100%;margin-left:0;margin-top:4px}.fclear{margin-left:0}}
 </style>
 </head>
 <body>
@@ -230,6 +250,17 @@ footer a{color:var(--acc);text-decoration:none}
 
 <div class="stitle" style="margin-bottom:10px">All Customer Records</div>
 <div class="fb" id="fb"></div>
+<div class="ff">
+  <label>Stage <select id="fStage"><option value="all">All stages</option></select></label>
+  <div class="fd">
+    <span>Days since payment</span>
+    <div class="fchips" id="fChips">
+      <button data-r="all" class="ac">All</button><button data-r="0-7">0–7</button><button data-r="8-14">8–14</button><button data-r="15-30">15–30</button><button data-r="31-60">31–60</button><button data-r="61-">61+</button>
+    </div>
+    <input type="number" id="fMin" min="0" placeholder="from"> <span>to</span> <input type="number" id="fMax" min="0" placeholder="to">
+  </div>
+  <button class="fclear" id="fClear">Clear filters</button>
+</div>
 <div class="rw">
   <div class="rh">
     <input class="rs" type="text" id="rs" placeholder="Search name, flat, tower…">
@@ -239,7 +270,7 @@ footer a{color:var(--acc);text-decoration:none}
   <div id="cardwrap" style="display:none"></div>
   <div class="rsc" id="rsc">
     <table class="rt">
-      <thead><tr><th>#</th><th>Customer Name</th><th>Tower</th><th>Flat</th><th>CRM Payment</th><th>Payment Date</th><th>Account</th><th>Engineering</th><th>Inspection</th><th>Quality Check</th><th>Facility / Poss.</th></tr></thead>
+      <thead><tr><th>#</th><th>Customer Name</th><th>Tower</th><th>Flat</th><th>CRM Payment</th><th>Payment Date</th><th>Days</th><th>Account</th><th>Engineering</th><th>Inspection</th><th>Quality Check</th><th>Facility / Poss.</th></tr></thead>
       <tbody id="rtb"></tbody>
     </table>
   </div>
@@ -270,6 +301,7 @@ let allRecs = [], allOvd = [], activeTower = 'All';
 let nextRefresh = Date.now() + REFRESH_MS;
 let isRefreshing = false;
 let viewMode = 'table', cardLimit = 60, openKey = null;
+let stageFilter = 'all', daysMin = null, daysMax = null;
 
 // ─── HELPERS ──────────────────────────────────────────────────────
 function esc(s) {
@@ -486,7 +518,7 @@ function render(records) {
     {cls:'c2',icon:'🏦',v:acc,lbl:'Account\nConfirmed',    sub:`of ${crm} CRM received`,    col:'var(--pur)', pct:crm ? Math.round(acc/crm*100) : 0},
     {cls:'c3',icon:'🔧',v:eng,lbl:'Engg Work\nDone',       sub:`${enp} still pending`,      col:'var(--grn)', pct:pc(eng)},
     {cls:'c4',icon:'🔍',v:ins,lbl:'Inspection\nDone',      sub:`of ${eng} engg done`,       col:'var(--acc)', pct:pc(ins)},
-    {cls:'c7',icon:'✅',v:qpa,lbl:'Quality\nPassed',       sub:`${qfl} not okay`,           col:'var(--acc2)',pct:pc(qpa)},
+    {cls:'c7',icon:'✅',v:qpa,lbl:'Quality\nPassed',       sub:`${qfl} not okay`,           col:'var(--tea)',pct:pc(qpa)},
     {cls:'c5',icon:'🏢',v:fac,lbl:'Facility\nCleared',     sub:'Incl. Ready & Done',        col:'var(--org)', pct:pc(fac)},
     {cls:'c6',icon:'🎉',v:pos,lbl:'Possession\nDone',      sub:`${fr} ready to handover`,   col:'var(--grn)', pct:pc(pos)},
     {cls:'al',icon:'⚠️',v:allOvd.length,lbl:`Engg Overdue\n>${ENGG_TAT_DAYS} Days`,sub:'Needs immediate action',col:'var(--red)',pct:null},
@@ -506,7 +538,7 @@ function render(records) {
     {l:'Account\nConfirmed', v:acc, c:'var(--pur)'},
     {l:'Engg\nDone',         v:eng, c:'var(--grn)'},
     {l:'Inspection\nDone',   v:ins, c:'var(--acc)'},
-    {l:'Quality\nPassed',    v:qpa, c:'var(--acc2)'},
+    {l:'Quality\nPassed',    v:qpa, c:'var(--tea)'},
     {l:'Facility\nReady',    v:fac, c:'var(--org)'},
     {l:'Possession\nDone',   v:pos, c:'var(--grn)'},
   ];
@@ -571,6 +603,7 @@ function render(records) {
   ['All', ...towers].forEach(t => {
     const b = document.createElement('button');
     b.textContent = t === 'All' ? 'All Towers' : towerLabel(t);
+    b.dataset.t = t;
     if (t === activeTower) b.classList.add('ac');
     b.onclick = () => {
       document.querySelectorAll('.fb button').forEach(x => x.classList.remove('ac'));
@@ -580,6 +613,7 @@ function render(records) {
   });
 
   renderOvd(document.getElementById('os').value.toLowerCase());
+  buildStageOptions();
   renderRecs();
   refreshJourney();
 }
@@ -742,6 +776,57 @@ function refreshJourney() {
   else closeJourney();
 }
 
+// ─── STAGE + DAYS FILTERS ─────────────────────────────────────────
+// Current stage of a customer (same order the journey uses: engineering starts at payment, accounts gates the handover)
+function stageOf(r) {
+  if (r.facility === 'POSSDONE') return 'done';
+  if (r.crm !== 'RECEIVED') return 'crm';
+  if (r.engg !== 'DONE') return 'engg';
+  if (r.insp !== 'DONE') return 'insp';
+  if (r.qc !== 'PASS') return 'qc';
+  if (r.facility !== 'DONE' && r.facility !== 'READY') return 'facility';
+  if (r.account !== 'RECEIVED') return 'account';
+  return 'ready';
+}
+
+const STAGE_FILTERS = [
+  ['all','All stages'], ['crm','Awaiting CRM payment'], ['engg','Engineering'], ['insp','Inspection'],
+  ['qc','Quality check'], ['facility','Facility clearance'], ['account','Account confirmation'],
+  ['ready','Ready for handover'], ['done','Possession done'],
+];
+
+function buildStageOptions() {
+  const cnt = {};
+  allRecs.forEach(r => { const k = stageOf(r); cnt[k] = (cnt[k] || 0) + 1; });
+  const sel = document.getElementById('fStage');
+  sel.innerHTML = STAGE_FILTERS.map(([k, l]) =>
+    `<option value="${k}">${l} (${k === 'all' ? allRecs.length : (cnt[k] || 0)})</option>`).join('');
+  sel.value = stageFilter;
+}
+
+function chipRange(btn) {
+  const v = btn.dataset.r;
+  if (v === 'all') return [null, null];
+  const [lo, hi] = v.split('-');
+  return [lo === '' ? null : +lo, hi === '' || hi === undefined ? null : +hi];
+}
+
+function syncChips() {
+  document.querySelectorAll('#fChips button').forEach(b => {
+    const [lo, hi] = chipRange(b);
+    b.classList.toggle('ac', lo === daysMin && hi === daysMax);
+  });
+}
+
+function readDaysInputs() {
+  const a = document.getElementById('fMin').value, b = document.getElementById('fMax').value;
+  daysMin = a === '' ? null : +a;
+  daysMax = b === '' ? null : +b;
+  syncChips(); cardLimit = 60; renderRecs();
+}
+
+function filtersActive() { return stageFilter !== 'all' || daysMin !== null || daysMax !== null; }
+
 // ─── ALL RECORDS (TABLE + CUSTOMER CARDS) ─────────────────────────
 function cardHTML(r) {
   const j = journey(r);
@@ -751,7 +836,7 @@ function cardHTML(r) {
     <div class="cc-flat">${esc(towerLabel(r.tower))} · Flat ${esc(r.flat || '—')}</div>
     <div class="cc-stage ${j.hs}">${esc(j.headline)}</div>
     <div class="cd">${dots}</div>
-    <div class="cc-foot"><span>${r.crm_date ? 'Paid ' + fmtDate(r.crm_date) : 'Payment pending'}</span><b>${j.count}/${j.total}</b></div>
+    <div class="cc-foot"><span>${r.crm_date ? 'Paid ' + fmtDate(r.crm_date) + (r.days !== null ? ' · ' + r.days + 'd' : '') : 'Payment pending'}</span><b>${j.count}/${j.total}</b></div>
   </div>`;
 }
 
@@ -760,9 +845,13 @@ function renderRecs() {
   const rows = allRecs.filter(r => {
     const mt = activeTower === 'All' || r.tower === activeTower;
     const ms = !s || r.customer.toLowerCase().includes(s) || String(r.flat).toLowerCase().includes(s) || r.tower.toLowerCase().includes(s);
-    return mt && ms;
+    const mg = stageFilter === 'all' || stageOf(r) === stageFilter;
+    const md = (daysMin === null && daysMax === null) ||
+               (r.days !== null && (daysMin === null || r.days >= daysMin) && (daysMax === null || r.days <= daysMax));
+    return mt && ms && mg && md;
   });
-  document.getElementById('rc').textContent = `${rows.length} records`;
+  const anyFilter = filtersActive() || activeTower !== 'All' || s;
+  document.getElementById('rc').textContent = anyFilter ? `${rows.length} of ${allRecs.length} records` : `${rows.length} records`;
 
   const tbl = document.getElementById('rsc'), cw = document.getElementById('cardwrap');
   document.getElementById('vtT').classList.toggle('ac', viewMode === 'table');
@@ -786,6 +875,7 @@ function renderRecs() {
     <td style="font-weight:600">${esc(r.flat)}</td>
     <td>${pill(r.crm)}</td>
     <td style="color:var(--mut);font-size:11px;white-space:nowrap">${fmtDate(r.crm_date)}</td>
+    <td style="font-weight:600">${r.days !== null ? r.days + 'd' : '—'}</td>
     <td>${pill(r.account)}</td>
     <td>${pill(r.engg)}</td>
     <td>${pill(r.insp)}</td>
@@ -806,6 +896,24 @@ setInterval(() => {
 // ─── EVENTS ───────────────────────────────────────────────────────
 document.getElementById('os').addEventListener('input', e => renderOvd(e.target.value.toLowerCase()));
 document.getElementById('rs').addEventListener('input', () => { cardLimit = 60; renderRecs(); });
+document.getElementById('fStage').addEventListener('change', e => { stageFilter = e.target.value; cardLimit = 60; renderRecs(); });
+document.getElementById('fMin').addEventListener('input', readDaysInputs);
+document.getElementById('fMax').addEventListener('input', readDaysInputs);
+document.getElementById('fChips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [lo, hi] = chipRange(b);
+  document.getElementById('fMin').value = lo === null ? '' : lo;
+  document.getElementById('fMax').value = hi === null ? '' : hi;
+  readDaysInputs();
+});
+document.getElementById('fClear').addEventListener('click', () => {
+  stageFilter = 'all'; daysMin = null; daysMax = null; activeTower = 'All'; cardLimit = 60;
+  document.getElementById('fStage').value = 'all';
+  document.getElementById('fMin').value = ''; document.getElementById('fMax').value = '';
+  document.getElementById('rs').value = '';
+  document.querySelectorAll('.fb button').forEach(x => x.classList.toggle('ac', x.dataset.t === 'All'));
+  syncChips(); renderRecs();
+});
 document.getElementById('vtT').addEventListener('click', () => { viewMode = 'table'; renderRecs(); });
 document.getElementById('vtC').addEventListener('click', () => { viewMode = 'cards'; renderRecs(); });
 ['rtb','otb'].forEach(id => document.getElementById(id).addEventListener('click', e => {
