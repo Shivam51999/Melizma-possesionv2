@@ -193,6 +193,7 @@ body::before{display:none}
 .fclear:hover{border-color:var(--red);color:var(--red)}
 @media(max-width:700px){.ff select{min-width:0;width:100%;margin-left:0;margin-top:4px}.fclear{margin-left:0}}
 .rlbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600;margin-left:6px}
+.dmap{margin-top:12px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}.dmap summary{cursor:pointer;color:var(--mut);font-size:11px}#mapinfo{margin-top:6px;padding:10px 12px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;font-size:11px;letter-spacing:0;line-height:1.6;color:var(--txt)}
 </style>
 </head>
 <body>
@@ -286,6 +287,7 @@ body::before{display:none}
 <footer>MELIZMA POSSESSION TRACKER &nbsp;|&nbsp;
   <a href="https://docs.google.com/spreadsheets/d/1N2-7dMKSvbX9hIrddrdOLXUFzzFu8Q8KI70WMn3cmWo/" target="_blank">Open Google Sheet</a>
   &nbsp;|&nbsp; Auto-refreshes every 5 minutes
+  <details class="dmap"><summary>Data mapping (for troubleshooting)</summary><div id="mapinfo">—</div></details>
 </footer>
 </div>
 
@@ -308,6 +310,7 @@ let allRecs = [], allOvd = [], activeTower = 'All';
 let nextRefresh = Date.now() + REFRESH_MS;
 let isRefreshing = false;
 let viewMode = 'table', cardLimit = 60, openKey = null;
+let lastMap = '';
 let stageFilter = 'all', possFilter = 'all', daysMin = null, daysMax = null;
 
 // ─── HELPERS ──────────────────────────────────────────────────────
@@ -361,13 +364,20 @@ function setStatus(type, msg) {
   el.textContent = msg;
 }
 
+// "Possession done" in any wording: POSS DONE, POSSESSION DONE, POSSESSION COMPLETED, HANDED OVER, HANDOVER DONE …
+function isPossDone(v) {
+  const s = String(v === null || v === undefined ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!s || s.includes('NOT')) return false;
+  return /POSS(ESS(ION|ED)?)?(DONE|COMPLETE|COMPLETED)|HANDEDOVER|HANDOVERDONE|HANDOVERCOMPLETE/.test(s);
+}
+
 // Normalise any status text from the sheet into a small set of codes
 function norm(v) {
   if (v === null || v === undefined || v === '') return '';
   const s = String(v).trim().toUpperCase().replace(/\s+/g, '');
   if (!s) return '';
   if (s.includes('NOTDONE')) return 'NOTDONE';
-  if (/POSS(ESSION)?DONE/.test(s)) return 'POSSDONE';
+  if (isPossDone(s)) return 'POSSDONE';
   if (/NOT.?O(K|A)/.test(s)) return 'FAIL';                // NOT OK / NOT OKAY / NOT OAKY
   if (s.includes('PASS')) return 'PASS';                   // QUALITY PASS
   if (s.includes('FAIL') || s.includes('REJECT')) return 'FAIL';
@@ -398,9 +408,13 @@ function parseAppsData(rows) {
   const b = fi + 1;
   const C = {crm:b, crmDate:b+1, acc:b+2, accDate:b+3, engg:b+4, enggDate:b+5, insp:b+7, qc:b+8, qcDate:b+9, fac:b+10, facDate:b+11};
 
+  const facH = hdr.findIndex((h, i) => i > fi && (h.includes('FACILITY') || h.includes('POSS')));
+  if (facH >= 0) { C.fac = facH; C.facDate = facH + 1; }
+
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const records = [];
+  const facSeen = {};
 
   for (let i = hi + 1; i < rows.length; i++) {
     const r = rows[i];
@@ -409,6 +423,12 @@ function parseAppsData(rows) {
 
     const d = parseDate(r[C.crmDate]);
     const okDate = d && d.getFullYear() > 2000 ? d : null;
+
+    const facRaw = String(r[C.fac] === undefined || r[C.fac] === null ? '' : r[C.fac]).trim();
+    facSeen[facRaw || '(blank)'] = (facSeen[facRaw || '(blank)'] || 0) + 1;
+    let facility = norm(r[C.fac]);
+    // safety net: if the Facility column says nothing but any status cell in the row says possession done, trust it
+    if (facility !== 'POSSDONE' && r.slice(fi + 1).some(isPossDone)) facility = 'POSSDONE';
 
     const inspRaw = r[C.insp];
     const inspD = (inspRaw instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(inspRaw === undefined || inspRaw === null ? '' : inspRaw).trim())) ? dstr(inspRaw) : '';
@@ -426,7 +446,7 @@ function parseAppsData(rows) {
       insp:     inspD ? 'DONE' : norm(inspRaw),
       insp_date: inspD,
       qc:       norm(r[C.qc]),
-      facility: norm(r[C.fac]),
+      facility: facility,
       days:     okDate ? Math.round((today - okDate) / 86400000) : null,
       acc_date:  dstr(r[C.accDate]),
       engg_date: dstr(r[C.enggDate]),
@@ -434,6 +454,9 @@ function parseAppsData(rows) {
       fac_date:  dstr(r[C.facDate]),
     });
   }
+  const L = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const seen = Object.entries(facSeen).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ×${v}`).join(', ');
+  lastMap = `Header row ${hi + 1} · Customer ${L(ci)} · Tower ${L(ti)} · Flat ${L(fi)} · CRM ${L(C.crm)} · Account ${L(C.acc)} · Engineering ${L(C.engg)} · Inspection ${L(C.insp)} · Quality ${L(C.qc)} · Facility ${L(C.fac)} ("${hdr[C.fac] || ''}") · Possession done found: ${records.filter(x => x.facility === 'POSSDONE').length} · Facility column values: ${seen}`;
   return records;
 }
 
@@ -482,6 +505,7 @@ async function doRefresh() {
     if (!recs || recs.length === 0) throw new Error('No records parsed');
 
     render(recs);
+    document.getElementById('mapinfo').textContent = lastMap;
     const now = new Date();
     document.getElementById('ldate').textContent =
       now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) + ' · ' +
@@ -925,7 +949,8 @@ document.getElementById('rs').addEventListener('input', () => { cardLimit = 60; 
 document.getElementById('fStage').addEventListener('change', e => { stageFilter = e.target.value; cardLimit = 60; renderRecs(); });
 ['fPoss','vtP'].forEach(id => document.getElementById(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  possFilter = b.dataset.p; cardLimit = 60; buildStageOptions(); renderRecs();
+  possFilter = (b.dataset.p === possFilter && b.dataset.p !== 'all') ? 'all' : b.dataset.p;
+  cardLimit = 60; buildStageOptions(); renderRecs();
 }));
 document.getElementById('fMin').addEventListener('input', readDaysInputs);
 document.getElementById('fMax').addEventListener('input', readDaysInputs);
