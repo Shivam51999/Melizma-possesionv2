@@ -253,6 +253,10 @@ body::before{display:none}
 <div class="ff">
   <label>Stage <select id="fStage"><option value="all">All stages</option></select></label>
   <div class="fd">
+    <span>Possession</span>
+    <div class="fchips" id="fPoss"><button data-p="all" class="ac">All</button><button data-p="done">Done</button><button data-p="not">Not done</button></div>
+  </div>
+  <div class="fd">
     <span>Days since payment</span>
     <div class="fchips" id="fChips">
       <button data-r="all" class="ac">All</button><button data-r="0-7">0–7</button><button data-r="8-14">8–14</button><button data-r="15-30">15–30</button><button data-r="31-60">31–60</button><button data-r="61-">61+</button>
@@ -301,7 +305,7 @@ let allRecs = [], allOvd = [], activeTower = 'All';
 let nextRefresh = Date.now() + REFRESH_MS;
 let isRefreshing = false;
 let viewMode = 'table', cardLimit = 60, openKey = null;
-let stageFilter = 'all', daysMin = null, daysMax = null;
+let stageFilter = 'all', possFilter = 'all', daysMin = null, daysMax = null;
 
 // ─── HELPERS ──────────────────────────────────────────────────────
 function esc(s) {
@@ -704,7 +708,7 @@ function journey(r) {
   });
 
   let headline, hs = 'work';
-  if (done.poss) { headline = 'Possession Done'; hs = 'done'; }
+  if (done.poss) { headline = 'Resolved · Possession done'; hs = 'done'; }
   else if (cur === 'crm') headline = 'Awaiting CRM payment';
   else if (cur === 'engg') {
     if (sofar !== null && sofar > ENGG_TAT_DAYS) { headline = `Engineering overdue · ${sofar - ENGG_TAT_DAYS}d`; hs = 'alert'; }
@@ -777,22 +781,24 @@ function refreshJourney() {
 }
 
 // ─── STAGE + DAYS FILTERS ─────────────────────────────────────────
-// Current stage of a customer (same order the journey uses: engineering starts at payment, accounts gates the handover)
+// Which department currently holds the case. Possession done = resolved.
+//   CRM         : payment not received yet, or waiting on account confirmation at the very end
+//   Engineering : payment received, engineering work not done
+//   Quality     : inspection / quality check not passed
+//   Facility    : facility clearance, and ready-for-handover cases
 function stageOf(r) {
   if (r.facility === 'POSSDONE') return 'done';
   if (r.crm !== 'RECEIVED') return 'crm';
   if (r.engg !== 'DONE') return 'engg';
-  if (r.insp !== 'DONE') return 'insp';
-  if (r.qc !== 'PASS') return 'qc';
+  if (r.insp !== 'DONE' || r.qc !== 'PASS') return 'quality';
   if (r.facility !== 'DONE' && r.facility !== 'READY') return 'facility';
-  if (r.account !== 'RECEIVED') return 'account';
-  return 'ready';
+  if (r.account !== 'RECEIVED') return 'crm';
+  return 'facility';
 }
 
 const STAGE_FILTERS = [
-  ['all','All stages'], ['crm','Awaiting CRM payment'], ['engg','Engineering'], ['insp','Inspection'],
-  ['qc','Quality check'], ['facility','Facility clearance'], ['account','Account confirmation'],
-  ['ready','Ready for handover'], ['done','Possession done'],
+  ['all','All stages'], ['crm','CRM'], ['engg','Engineering'], ['quality','Quality'],
+  ['facility','Facility'], ['done','Resolved (possession done)'],
 ];
 
 function buildStageOptions() {
@@ -802,6 +808,12 @@ function buildStageOptions() {
   sel.innerHTML = STAGE_FILTERS.map(([k, l]) =>
     `<option value="${k}">${l} (${k === 'all' ? allRecs.length : (cnt[k] || 0)})</option>`).join('');
   sel.value = stageFilter;
+  const pd = allRecs.filter(r => r.facility === 'POSSDONE').length;
+  const pl = {all:`All (${allRecs.length})`, done:`Done (${pd})`, not:`Not done (${allRecs.length - pd})`};
+  document.querySelectorAll('#fPoss button').forEach(b => {
+    b.textContent = pl[b.dataset.p];
+    b.classList.toggle('ac', b.dataset.p === possFilter);
+  });
 }
 
 function chipRange(btn) {
@@ -825,7 +837,7 @@ function readDaysInputs() {
   syncChips(); cardLimit = 60; renderRecs();
 }
 
-function filtersActive() { return stageFilter !== 'all' || daysMin !== null || daysMax !== null; }
+function filtersActive() { return stageFilter !== 'all' || possFilter !== 'all' || daysMin !== null || daysMax !== null; }
 
 // ─── ALL RECORDS (TABLE + CUSTOMER CARDS) ─────────────────────────
 function cardHTML(r) {
@@ -845,10 +857,12 @@ function renderRecs() {
   const rows = allRecs.filter(r => {
     const mt = activeTower === 'All' || r.tower === activeTower;
     const ms = !s || r.customer.toLowerCase().includes(s) || String(r.flat).toLowerCase().includes(s) || r.tower.toLowerCase().includes(s);
+    const isDone = r.facility === 'POSSDONE';
+    const mp = possFilter === 'all' || (possFilter === 'done' ? isDone : !isDone);
     const mg = stageFilter === 'all' || stageOf(r) === stageFilter;
     const md = (daysMin === null && daysMax === null) ||
                (r.days !== null && (daysMin === null || r.days >= daysMin) && (daysMax === null || r.days <= daysMax));
-    return mt && ms && mg && md;
+    return mt && ms && mg && md && mp;
   });
   const anyFilter = filtersActive() || activeTower !== 'All' || s;
   document.getElementById('rc').textContent = anyFilter ? `${rows.length} of ${allRecs.length} records` : `${rows.length} records`;
@@ -897,6 +911,10 @@ setInterval(() => {
 document.getElementById('os').addEventListener('input', e => renderOvd(e.target.value.toLowerCase()));
 document.getElementById('rs').addEventListener('input', () => { cardLimit = 60; renderRecs(); });
 document.getElementById('fStage').addEventListener('change', e => { stageFilter = e.target.value; cardLimit = 60; renderRecs(); });
+document.getElementById('fPoss').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  possFilter = b.dataset.p; cardLimit = 60; buildStageOptions(); renderRecs();
+});
 document.getElementById('fMin').addEventListener('input', readDaysInputs);
 document.getElementById('fMax').addEventListener('input', readDaysInputs);
 document.getElementById('fChips').addEventListener('click', e => {
@@ -907,12 +925,12 @@ document.getElementById('fChips').addEventListener('click', e => {
   readDaysInputs();
 });
 document.getElementById('fClear').addEventListener('click', () => {
-  stageFilter = 'all'; daysMin = null; daysMax = null; activeTower = 'All'; cardLimit = 60;
+  stageFilter = 'all'; possFilter = 'all'; daysMin = null; daysMax = null; activeTower = 'All'; cardLimit = 60;
   document.getElementById('fStage').value = 'all';
   document.getElementById('fMin').value = ''; document.getElementById('fMax').value = '';
   document.getElementById('rs').value = '';
   document.querySelectorAll('.fb button').forEach(x => x.classList.toggle('ac', x.dataset.t === 'All'));
-  syncChips(); renderRecs();
+  syncChips(); buildStageOptions(); renderRecs();
 });
 document.getElementById('vtT').addEventListener('click', () => { viewMode = 'table'; renderRecs(); });
 document.getElementById('vtC').addEventListener('click', () => { viewMode = 'cards'; renderRecs(); });
