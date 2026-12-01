@@ -194,6 +194,15 @@ body::before{display:none}
 @media(max-width:700px){.ff select{min-width:0;width:100%;margin-left:0;margin-top:4px}.fclear{margin-left:0}}
 .rlbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600;margin-left:6px}
 .dmap{margin-top:12px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}.dmap summary{cursor:pointer;color:var(--mut);font-size:11px}#mapinfo{margin-top:6px;padding:10px 12px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;font-size:11px;letter-spacing:0;line-height:1.6;color:var(--txt)}
+.ff .fl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600}
+#fDept select{min-width:0;width:auto;margin-left:6px}
+.cdep{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;margin:2px 0 11px}
+.dc small{display:block;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:3px}
+.cdep .sp{font-size:10px;padding:2px 7px}
+.dd{font-size:11px;color:var(--mut);margin-left:7px;white-space:nowrap}
+.dd.late{color:var(--red);font-weight:600}
+.dc .dd{display:block;margin:3px 0 0}
+.rnote{padding:10px 18px;border-top:1px solid var(--bd);color:var(--mut);font-size:11px;line-height:1.5;background:var(--s2)}
 </style>
 </head>
 <body>
@@ -267,6 +276,14 @@ body::before{display:none}
   </div>
   <button class="fclear" id="fClear">Clear filters</button>
 </div>
+<div class="ff" id="fDept">
+  <span class="fl">Department status</span>
+  <label>CRM <select id="fd_crm"></select></label>
+  <label>Accounts <select id="fd_account"></select></label>
+  <label>Engineering <select id="fd_engg"></select></label>
+  <label>Quality <select id="fd_quality"></select></label>
+  <label>Facility <select id="fd_facility"></select></label>
+</div>
 <div class="rw">
   <div class="rh">
     <input class="rs" type="text" id="rs" placeholder="Search name, flat, tower…">
@@ -278,10 +295,11 @@ body::before{display:none}
   <div id="cardwrap" style="display:none"></div>
   <div class="rsc" id="rsc">
     <table class="rt">
-      <thead><tr><th>#</th><th>Customer Name</th><th>Tower</th><th>Flat</th><th>CRM Payment</th><th>Payment Date</th><th>Days</th><th>Account</th><th>Engineering</th><th>Inspection</th><th>Quality Check</th><th>Facility / Poss.</th></tr></thead>
+      <thead><tr><th>#</th><th>Customer Name</th><th>Tower</th><th>Flat</th><th>Payment Date</th><th title="Days since the CRM payment-done date">Days</th><th>CRM</th><th>Accounts</th><th>Engineering</th><th>Quality</th><th>Facility</th><th>Possession</th></tr></thead>
       <tbody id="rtb"></tbody>
     </table>
   </div>
+  <div class="rnote">Days are counted from the CRM payment-done date. <b>Done</b> shows the days it took (in Nd); <b>Pending</b> shows the days open so far (Nd open). Red = beyond the time limit (Accounts 2 days, Engineering 7 days).</div>
 </div>
 
 <footer>MELIZMA POSSESSION TRACKER &nbsp;|&nbsp;
@@ -816,6 +834,56 @@ function refreshJourney() {
   else closeJourney();
 }
 
+// ─── DEPARTMENT STATUS (Done / Pending) ───────────────────────────
+const DEPTS = [['crm','CRM'],['account','Accounts'],['engg','Engineering'],['quality','Quality'],['facility','Facility'],['poss','Possession']];
+const DEPT_FILTER_KEYS = ['crm','account','engg','quality','facility'];   // possession already has its own Done / Not done toggle
+const deptFilter = {crm:'any', account:'any', engg:'any', quality:'any', facility:'any'};
+
+function deptStatus(r, k) {
+  switch (k) {
+    case 'crm':      return r.crm === 'RECEIVED' ? 'done' : 'pending';
+    case 'account':  return r.account === 'RECEIVED' ? 'done' : 'pending';
+    case 'engg':     return r.engg === 'DONE' ? 'done' : 'pending';
+    case 'quality':  return qcPass(r) ? 'done' : (r.qc === 'FAIL' ? 'fail' : 'pending');
+    case 'facility': return ['DONE','POSSDONE','READY'].includes(r.facility) ? 'done' : 'pending';
+    case 'poss':     return r.facility === 'POSSDONE' ? 'done' : 'pending';
+  }
+  return 'pending';
+}
+
+function deptPill(r, k) {
+  const s = deptStatus(r, k);
+  const tip = k === 'quality' ? ` title="Inspection: ${inspDone(r) ? 'Done' : 'Pending'} · Quality check: ${qcPass(r) ? 'Done' : (r.qc === 'FAIL' ? 'Not okay' : 'Pending')}"` : '';
+  if (s === 'done') return `<span class="sp s0"${tip}>Done</span>`;
+  if (s === 'fail') return `<span class="sp s1"${tip}>Not okay</span>`;
+  return `<span class="sp s2"${tip}>Pending</span>`;
+}
+
+// Days per department, always counted from the CRM payment-done date:
+//   Done    -> days it took (completion date minus payment date)
+//   Pending -> days waiting so far (today minus payment date)
+// Only counted once CRM has marked the payment as received.
+function deptDays(r, k) {
+  if (k === 'crm' || r.crm !== 'RECEIVED' || !r.crm_date) return null;
+  if (deptStatus(r, k) === 'done') {
+    const dt = {account:r.acc_date, engg:r.engg_date, quality:r.qc_date, facility:r.fac_date, poss:r.fac_date}[k];
+    const n = dt ? dayDiff(r.crm_date, dt) : null;
+    return n === null ? null : {n:Math.max(0, n), done:true};
+  }
+  return r.days !== null ? {n:Math.max(0, r.days), done:false} : null;
+}
+
+function deptCell(r, k) {
+  const x = deptDays(r, k);
+  let dd = '';
+  if (x) {
+    const tat = k === 'account' ? ACC_TAT_DAYS : k === 'engg' ? ENGG_TAT_DAYS : null;
+    const late = tat !== null && x.n > tat;
+    dd = `<span class="dd${late ? ' late' : ''}" title="Counted from the CRM payment date">${x.done ? 'in ' + x.n + 'd' : x.n + 'd open'}</span>`;
+  }
+  return deptPill(r, k) + dd;
+}
+
 // ─── STAGE + DAYS FILTERS ─────────────────────────────────────────
 // Which department currently holds the case. Possession done = resolved.
 //   CRM         : payment not received yet, or waiting on account confirmation at the very end
@@ -844,6 +912,12 @@ function buildStageOptions() {
   sel.innerHTML = STAGE_FILTERS.map(([k, l]) =>
     `<option value="${k}">${l} (${k === 'all' ? allRecs.length : (cnt[k] || 0)})</option>`).join('');
   sel.value = stageFilter;
+  DEPT_FILTER_KEYS.forEach(k => {
+    const el = document.getElementById('fd_' + k);
+    const dn = allRecs.filter(r => deptStatus(r, k) === 'done').length;
+    el.innerHTML = `<option value="any">Any</option><option value="done">Done (${dn})</option><option value="pending">Pending (${allRecs.length - dn})</option>`;
+    el.value = deptFilter[k];
+  });
   const pd = allRecs.filter(r => r.facility === 'POSSDONE').length;
   const pl = {all:`All (${allRecs.length})`, done:`Done (${pd})`, not:`Not done (${allRecs.length - pd})`};
   document.querySelectorAll('#fPoss button, #vtP button').forEach(b => {
@@ -873,7 +947,7 @@ function readDaysInputs() {
   syncChips(); cardLimit = 60; renderRecs();
 }
 
-function filtersActive() { return stageFilter !== 'all' || possFilter !== 'all' || daysMin !== null || daysMax !== null; }
+function filtersActive() { return DEPT_FILTER_KEYS.some(k => deptFilter[k] !== 'any') || stageFilter !== 'all' || possFilter !== 'all' || daysMin !== null || daysMax !== null; }
 
 // ─── ALL RECORDS (TABLE + CUSTOMER CARDS) ─────────────────────────
 function cardHTML(r) {
@@ -884,6 +958,7 @@ function cardHTML(r) {
     <div class="cc-flat">${esc(towerLabel(r.tower))} · Flat ${esc(r.flat || '—')}</div>
     <div class="cc-stage ${j.hs}">${esc(j.headline)}</div>
     <div class="cd">${dots}</div>
+    <div class="cdep">${DEPTS.map(([k, l]) => `<div class="dc"><small>${l}</small>${deptCell(r, k)}</div>`).join('')}</div>
     <div class="cc-foot"><span>${r.crm_date ? 'Paid ' + fmtDate(r.crm_date) + (r.days !== null ? ' · ' + r.days + 'd' : '') : 'Payment pending'}</span><b>${j.count}/${j.total}</b></div>
   </div>`;
 }
@@ -895,10 +970,11 @@ function renderRecs() {
     const ms = !s || r.customer.toLowerCase().includes(s) || String(r.flat).toLowerCase().includes(s) || r.tower.toLowerCase().includes(s);
     const isDone = r.facility === 'POSSDONE';
     const mp = possFilter === 'all' || (possFilter === 'done' ? isDone : !isDone);
+    const mdp = DEPT_FILTER_KEYS.every(k => deptFilter[k] === 'any' || ((deptStatus(r, k) === 'done') === (deptFilter[k] === 'done')));
     const mg = stageFilter === 'all' || stageOf(r) === stageFilter;
     const md = (daysMin === null && daysMax === null) ||
                (r.days !== null && (daysMin === null || r.days >= daysMin) && (daysMax === null || r.days <= daysMax));
-    return mt && ms && mg && md && mp;
+    return mt && ms && mg && md && mp && mdp;
   });
   const anyFilter = filtersActive() || activeTower !== 'All' || s;
   document.getElementById('rc').textContent = anyFilter ? `${rows.length} of ${allRecs.length} records` : `${rows.length} records`;
@@ -923,14 +999,9 @@ function renderRecs() {
     <td style="font-weight:500;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.customer)}">${esc(r.customer)}</td>
     <td><span style="color:var(--acc2);font-weight:700">${esc(towerLabel(r.tower))}</span></td>
     <td style="font-weight:600">${esc(r.flat)}</td>
-    <td>${pill(r.crm)}</td>
     <td style="color:var(--mut);font-size:11px;white-space:nowrap">${fmtDate(r.crm_date)}</td>
     <td style="font-weight:600">${r.days !== null ? r.days + 'd' : '—'}</td>
-    <td>${pill(r.account)}</td>
-    <td>${pill(r.engg)}</td>
-    <td>${pill(r.insp)}</td>
-    <td>${pill(r.qc)}</td>
-    <td>${pill(r.facility)}</td>
+    ${DEPTS.map(([k]) => `<td>${deptCell(r, k)}</td>`).join('')}
   </tr>`).join('');
 }
 
@@ -946,6 +1017,7 @@ setInterval(() => {
 // ─── EVENTS ───────────────────────────────────────────────────────
 document.getElementById('os').addEventListener('input', e => renderOvd(e.target.value.toLowerCase()));
 document.getElementById('rs').addEventListener('input', () => { cardLimit = 60; renderRecs(); });
+DEPT_FILTER_KEYS.forEach(k => document.getElementById('fd_' + k).addEventListener('change', e => { deptFilter[k] = e.target.value; cardLimit = 60; renderRecs(); }));
 document.getElementById('fStage').addEventListener('change', e => { stageFilter = e.target.value; cardLimit = 60; renderRecs(); });
 ['fPoss','vtP'].forEach(id => document.getElementById(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -963,6 +1035,7 @@ document.getElementById('fChips').addEventListener('click', e => {
 });
 document.getElementById('fClear').addEventListener('click', () => {
   stageFilter = 'all'; possFilter = 'all'; daysMin = null; daysMax = null; activeTower = 'All'; cardLimit = 60;
+  DEPT_FILTER_KEYS.forEach(k => deptFilter[k] = 'any');
   document.getElementById('fStage').value = 'all';
   document.getElementById('fMin').value = ''; document.getElementById('fMax').value = '';
   document.getElementById('rs').value = '';
