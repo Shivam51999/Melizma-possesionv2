@@ -192,6 +192,7 @@ body::before{display:none}
 .fclear{margin-left:auto;background:var(--s1);border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif}
 .fclear:hover{border-color:var(--red);color:var(--red)}
 @media(max-width:700px){.ff select{min-width:0;width:100%;margin-left:0;margin-top:4px}.fclear{margin-left:0}}
+.rlbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600;margin-left:6px}
 </style>
 </head>
 <body>
@@ -269,6 +270,8 @@ body::before{display:none}
   <div class="rh">
     <input class="rs" type="text" id="rs" placeholder="Search name, flat, tower…">
     <div class="vt"><button id="vtT" class="ac">Table</button><button id="vtC">Customer Cards</button></div>
+    <span class="rlbl">Possession</span>
+    <div class="vt" id="vtP"><button data-p="all" class="ac">All</button><button data-p="done">Done</button><button data-p="not">Not done</button></div>
     <span class="rcnt" id="rc"></span>
   </div>
   <div id="cardwrap" style="display:none"></div>
@@ -318,6 +321,9 @@ function pill(v) {
   const l = {RECEIVED:'Received',DONE:'Done',PASS:'QC Pass',NOTDONE:'Not Done',FAIL:'Not Okay',PENDING:'Pending',POSSDONE:'Poss Done',READY:'Ready'};
   return `<span class="sp ${m[v]||'s5'}">${esc(l[v]||v)}</span>`;
 }
+
+function qcPass(r)   { return r.qc === 'PASS' || r.qc === 'DONE'; }
+function inspDone(r) { return r.insp === 'DONE' || qcPass(r); }
 
 function towerLabel(t) { return t ? `Tower ${t}` : 'No Tower'; }
 
@@ -404,6 +410,9 @@ function parseAppsData(rows) {
     const d = parseDate(r[C.crmDate]);
     const okDate = d && d.getFullYear() > 2000 ? d : null;
 
+    const inspRaw = r[C.insp];
+    const inspD = (inspRaw instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(inspRaw === undefined || inspRaw === null ? '' : inspRaw).trim())) ? dstr(inspRaw) : '';
+
     records.push({
       id:       records.length,
       sr:       String(r[0] || (i - hi)).replace(/\.0$/, ''),
@@ -414,7 +423,8 @@ function parseAppsData(rows) {
       crm_date: okDate ? ymd(okDate) : '',
       account:  norm(r[C.acc]),
       engg:     norm(r[C.engg]),
-      insp:     norm(r[C.insp]),
+      insp:     inspD ? 'DONE' : norm(inspRaw),
+      insp_date: inspD,
       qc:       norm(r[C.qc]),
       facility: norm(r[C.fac]),
       days:     okDate ? Math.round((today - okDate) / 86400000) : null,
@@ -505,8 +515,8 @@ function render(records) {
   const acc  = records.filter(r => r.account === 'RECEIVED').length;
   const eng  = records.filter(r => r.engg === 'DONE').length;
   const enp  = records.filter(r => r.crm === 'RECEIVED' && r.engg !== 'DONE').length;
-  const ins  = records.filter(r => r.insp === 'DONE').length;
-  const qpa  = records.filter(r => r.qc === 'PASS').length;
+  const ins  = records.filter(r => inspDone(r)).length;
+  const qpa  = records.filter(r => qcPass(r)).length;
   const qfl  = records.filter(r => r.qc === 'FAIL').length;
   const fac  = records.filter(r => ['DONE','POSSDONE','READY'].includes(r.facility)).length;
   const pos  = records.filter(r => r.facility === 'POSSDONE').length;
@@ -569,8 +579,8 @@ function render(records) {
     if (r.account === 'RECEIVED')                      w.a++;
     if (r.engg === 'DONE')                             w.ed++;
     if (r.crm === 'RECEIVED' && r.engg !== 'DONE')     w.ep++;
-    if (r.insp === 'DONE')                             w.i++;
-    if (r.qc === 'PASS')                               w.q++;
+    if (inspDone(r))                                   w.i++;
+    if (qcPass(r))                                     w.q++;
     if (r.facility === 'POSSDONE')                     w.p++;
   });
   const T = {t:0,c:0,a:0,ed:0,ep:0,i:0,q:0,p:0};
@@ -665,13 +675,13 @@ function journey(r) {
     crm:      r.crm === 'RECEIVED',
     account:  r.account === 'RECEIVED',
     engg:     r.engg === 'DONE',
-    insp:     r.insp === 'DONE',
-    qc:       r.qc === 'PASS',
+    insp:     inspDone(r),
+    qc:       qcPass(r),
     facility: ['DONE','POSSDONE','READY'].includes(r.facility),
     poss:     r.facility === 'POSSDONE',
   };
-  const dates = {crm:r.crm_date, account:r.acc_date, engg:r.engg_date, insp:'', qc:r.qc_date, facility:r.fac_date, poss:done.poss ? r.fac_date : ''};
-  const cur = CUR_ORDER.find(k => !done[k]) || null;
+  const dates = {crm:r.crm_date, account:r.acc_date, engg:r.engg_date, insp:r.insp_date, qc:r.qc_date, facility:r.fac_date, poss:done.poss ? r.fac_date : ''};
+  const cur = done.poss ? null : (CUR_ORDER.find(k => !done[k]) || null);   // resolved cases have no open stage
   const paid = done.crm && sofar !== null;
 
   const stages = STAGES.map(S => {
@@ -691,13 +701,15 @@ function journey(r) {
       chip = ['ok','Ready to hand over'];
     }
 
+    if (done.poss && !done[k]) chip = null;                                     // resolved: no overdue flags
     const alert = !done[k] && chip && chip[0] === 'bad';
     const state = done[k] ? 'done' : alert ? 'alert' : (k === cur ? 'current' : 'pending');
 
     let meta;
     if (done[k]) {
       meta = d ? fmtDate(d) + (fromPay !== null ? ` · Day ${fromPay} from payment` : '') : (k === 'insp' ? 'Completed' : 'Date not recorded');
-    } else if (k === 'crm') meta = 'Awaiting payment';
+    } else if (done.poss) meta = 'Not recorded';
+    else if (k === 'crm') meta = 'Awaiting payment';
     else meta = (k === cur) ? 'Current stage' : 'Waiting';
 
     const status = k === 'poss'
@@ -790,7 +802,7 @@ function stageOf(r) {
   if (r.facility === 'POSSDONE') return 'done';
   if (r.crm !== 'RECEIVED') return 'crm';
   if (r.engg !== 'DONE') return 'engg';
-  if (r.insp !== 'DONE' || r.qc !== 'PASS') return 'quality';
+  if (!inspDone(r) || !qcPass(r)) return 'quality';
   if (r.facility !== 'DONE' && r.facility !== 'READY') return 'facility';
   if (r.account !== 'RECEIVED') return 'crm';
   return 'facility';
@@ -810,7 +822,7 @@ function buildStageOptions() {
   sel.value = stageFilter;
   const pd = allRecs.filter(r => r.facility === 'POSSDONE').length;
   const pl = {all:`All (${allRecs.length})`, done:`Done (${pd})`, not:`Not done (${allRecs.length - pd})`};
-  document.querySelectorAll('#fPoss button').forEach(b => {
+  document.querySelectorAll('#fPoss button, #vtP button').forEach(b => {
     b.textContent = pl[b.dataset.p];
     b.classList.toggle('ac', b.dataset.p === possFilter);
   });
@@ -911,10 +923,10 @@ setInterval(() => {
 document.getElementById('os').addEventListener('input', e => renderOvd(e.target.value.toLowerCase()));
 document.getElementById('rs').addEventListener('input', () => { cardLimit = 60; renderRecs(); });
 document.getElementById('fStage').addEventListener('change', e => { stageFilter = e.target.value; cardLimit = 60; renderRecs(); });
-document.getElementById('fPoss').addEventListener('click', e => {
+['fPoss','vtP'].forEach(id => document.getElementById(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   possFilter = b.dataset.p; cardLimit = 60; buildStageOptions(); renderRecs();
-});
+}));
 document.getElementById('fMin').addEventListener('input', readDaysInputs);
 document.getElementById('fMax').addEventListener('input', readDaysInputs);
 document.getElementById('fChips').addEventListener('click', e => {
