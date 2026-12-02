@@ -203,6 +203,38 @@ body::before{display:none}
 .dd.late{color:var(--red);font-weight:600}
 .dc .dd{display:block;margin:3px 0 0}
 .rnote{padding:10px 18px;border-top:1px solid var(--bd);color:var(--mut);font-size:11px;line-height:1.5;background:var(--s2)}
+.fnote{font-size:11px;color:var(--mut);letter-spacing:0;text-transform:none;font-weight:400}
+
+.lapse{margin:0 0 28px}
+.lcards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.lc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
+.lc:hover{transform:translateY(-2px)}
+.lc.ac{border-color:var(--acc);box-shadow:0 0 0 2px rgba(201,122,10,.15)}
+.lc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.lc .lt{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600}
+.lc .ln{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;line-height:1.1;margin-top:4px}
+.lc .ls{font-size:12px;color:var(--mut);margin-top:2px;line-height:1.5}
+.lc .ls b{color:var(--txt)}
+.lc.hot::before{background:var(--red)}.lc.hot .ln{color:var(--red)}
+.lgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.lt2{width:100%;border-collapse:collapse;font-size:13px}
+.lt2 th{text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);padding:9px 12px;border-bottom:1px solid var(--bd);background:var(--s2);white-space:nowrap}
+.lt2 td{padding:9px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.lt2 tbody tr:last-child td{border-bottom:0}
+.lt2 .num{font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:16px}
+.lt2 .bad{color:var(--red)}.lt2 .mut{color:var(--mut)}
+.lt2 tr[data-id]{cursor:pointer}.lt2 tr[data-id]:hover{background:rgba(201,122,10,.06)}
+.lbar{display:inline-block;height:6px;border-radius:3px;background:var(--acc);vertical-align:middle;margin-left:8px;min-width:2px}
+.lnote{padding:10px 14px;border-top:1px solid var(--bd);color:var(--mut);font-size:11px;line-height:1.5;background:var(--s2)}
+.lhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lhead .fnote{margin-left:auto}
+.dchk{margin-top:16px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.dchk summary{cursor:pointer;padding:12px 16px;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dchk summary .dpill{font-size:11px;font-weight:700;padding:2px 10px;border-radius:10px;background:rgba(220,47,79,.12);color:var(--red)}
+.dchk summary .dpill.ok{background:rgba(22,163,97,.14);color:var(--grn)}
+.dchk .dsc{max-height:340px;overflow:auto;border-top:1px solid var(--bd)}
+@media(max-width:900px){.lcards{grid-template-columns:repeat(2,1fr)}.lgrid{grid-template-columns:1fr}}
+@media(max-width:480px){.lcards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -245,6 +277,22 @@ body::before{display:none}
   </div>
 </div>
 
+<div class="lapse">
+  <div class="stitle" style="margin-bottom:10px">Time Lapse · Who is holding the flats</div>
+  <div class="lcards" id="lcards"></div>
+  <div class="lgrid">
+    <div>
+      <div class="stitle" style="margin-bottom:10px">Days taken at each step</div>
+      <div class="tw"><table class="lt2" id="lsteps"></table><div class="lnote">Counted between the dates in the sheet. Only flats that have both dates are measured. Red = over the time limit (Accounts 2 days, Engineering 7 days).</div></div>
+    </div>
+    <div>
+      <div class="lhead"><div class="stitle" id="lwtitle">Longest waiting flats</div><span class="fnote" id="lwnote"></span></div>
+      <div class="tw"><div class="sc" style="max-height:420px"><table class="lt2"><thead><tr><th>#</th><th>Customer</th><th>Flat</th><th>Held by</th><th>Days</th></tr></thead><tbody id="htb"></tbody></table></div></div>
+    </div>
+  </div>
+  <details class="dchk" id="dchk"><summary>Data check</summary><div id="dchkbody"></div></details>
+</div>
+
 <div class="ow">
   <div class="oh">
     <h3 id="ohead">⚠ Engineering Overdue</h3>
@@ -273,6 +321,7 @@ body::before{display:none}
       <button data-r="all" class="ac">All</button><button data-r="0-7">0–7</button><button data-r="8-14">8–14</button><button data-r="15-30">15–30</button><button data-r="31-60">31–60</button><button data-r="61-">61+</button>
     </div>
     <input type="number" id="fMin" min="0" placeholder="from"> <span>to</span> <input type="number" id="fMax" min="0" placeholder="to">
+    <span class="fnote" id="fdNote"></span>
   </div>
   <button class="fclear" id="fClear">Clear filters</button>
 </div>
@@ -669,6 +718,7 @@ function render(records) {
   });
 
   renderOvd(document.getElementById('os').value.toLowerCase());
+  renderLapse();
   buildStageOptions();
   renderRecs();
   refreshJourney();
@@ -807,6 +857,140 @@ function journeyHTML(r) {
 }
 
 function recKey(r) { return r.customer + '|' + r.tower + '|' + r.flat; }
+
+
+// ─── TIME LAPSE ───────────────────────────────────────────────────
+// Who holds the flat right now, following the real process:
+//   payment -> Engineering builds -> Quality audits (raises points) -> Engineering rectifies
+//   -> Facility cleans -> CRM calls customer -> (customer points -> Engineering) -> possession
+let lapseTeam = 'all';
+const TEAMS = ['Engineering','Quality','Facility','CRM'];
+
+function holder(r) {
+  if (r.facility === 'POSSDONE') return null;
+  if (r.crm !== 'RECEIVED') return {team:'CRM', what:'Awaiting payment', since:''};
+  if (r.engg !== 'DONE')    return {team:'Engineering', what:'Building', since:r.crm_date};
+  if (r.qc === 'FAIL')      return {team:'Engineering', what:'Rectifying quality points', since:r.qc_date || r.engg_date};
+  if (!inspDone(r) || !qcPass(r)) return {team:'Quality', what:'Audit', since:r.engg_date || r.insp_date};
+  if (!['DONE','READY'].includes(r.facility)) return {team:'Facility', what:'Cleaning', since:r.qc_date};
+  return {team:'CRM', what:'Customer call / possession', since:r.fac_date};
+}
+
+function heldDays(h) {
+  if (!h || !h.since) return null;
+  const d = dayDiff(h.since, ymd(new Date()));
+  return d === null ? null : Math.max(0, d);
+}
+
+function stats(a) {
+  if (!a.length) return null;
+  const s = [...a].sort((x, y) => x - y), n = s.length;
+  const med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  return {n, avg:s.reduce((p, c) => p + c, 0) / n, med, max:s[n - 1]};
+}
+
+const LAPSE_STEPS = [
+  {k:'acc',  t:'Payment → Account confirmed',        a:'crm_date', b:'acc_date',  tat:ACC_TAT_DAYS},
+  {k:'engg', t:'Payment → Engineering done',         a:'crm_date', b:'engg_date', tat:ENGG_TAT_DAYS},
+  {k:'qwait',t:'Engineering done → Quality audit',   a:'engg_date',b:'qc_date',   tat:null},
+  {k:'rect', t:'Quality audit → Facility cleared',   a:'qc_date',  b:'fac_date',  tat:null},
+  {k:'total',t:'Payment → Facility / Possession',    a:'crm_date', b:'fac_date',  tat:null},
+];
+
+function stepDays(r, S) {
+  if (r.crm !== 'RECEIVED') return null;
+  if (S.k === 'total' && r.facility !== 'POSSDONE') return null;
+  const a = r[S.a], b = r[S.b];
+  if (!a || !b) return null;
+  const n = dayDiff(a, b);
+  return n === null || n < 0 ? null : n;
+}
+
+function dataIssues(r) {
+  const out = [];
+  const gap = (a, b) => (a && b) ? dayDiff(a, b) : null;
+  if (r.account === 'RECEIVED' && !r.acc_date) out.push('Account confirmed, no date');
+  if (r.engg === 'DONE' && !r.engg_date) out.push('Engineering done, no date');
+  if (qcPass(r) && !r.qc_date) out.push('Quality passed, no date');
+  if (['DONE','READY','POSSDONE'].includes(r.facility) && !r.fac_date) out.push('Facility done, no date');
+  let g;
+  if ((g = gap(r.crm_date, r.engg_date)) !== null && g < 0) out.push('Engineering date is before payment date');
+  if ((g = gap(r.engg_date, r.qc_date))  !== null && g < 0) out.push('Quality date is before engineering date');
+  if ((g = gap(r.qc_date, r.fac_date))   !== null && g < 0) out.push('Facility date is before quality date');
+  if (r.facility === 'POSSDONE' && r.engg !== 'DONE') out.push('Possession done, engineering not marked done');
+  if (r.facility === 'POSSDONE' && !qcPass(r)) out.push('Possession done, quality not marked done');
+  return out;
+}
+
+function renderLapse() {
+  const recs = allRecs;
+  const held = recs.map(r => { const h = holder(r); return h ? {r, h, d:heldDays(h)} : null; }).filter(Boolean);
+
+  // holding-now cards
+  const cards = TEAMS.map(t => {
+    const mine = held.filter(x => x.h.team === t && !(t === 'CRM' && x.h.what === 'Awaiting payment'));
+    const ds = mine.map(x => x.d).filter(d => d !== null);
+    const st = stats(ds);
+    const nodate = mine.length - ds.length;
+    return {t, n:mine.length, st, nodate, over:ds.filter(d => t === 'Engineering' && d > ENGG_TAT_DAYS).length};
+  });
+  const unpaid = held.filter(x => x.h.what === 'Awaiting payment').length;
+  document.getElementById('lcards').innerHTML = cards.map(c => {
+    const sub = c.t === 'CRM' ? 'Customer call / possession' : c.t === 'Engineering' ? 'Building + rectifying' : c.t === 'Quality' ? 'Auditing flats' : 'Cleaning flats';
+    const hot = c.st && c.st.avg > 14 ? ' hot' : '';
+    return `<div class="lc${hot}${lapseTeam === c.t ? ' ac' : ''}" data-team="${c.t}" role="button" tabindex="0">
+      <div class="lt">${c.t} holds</div>
+      <div class="ln">${c.n}</div>
+      <div class="ls">${sub}<br>${c.st ? `Avg <b>${Math.round(c.st.avg)}d</b> · longest <b>${c.st.max}d</b>` : 'No dated flats'}${c.nodate ? `<br><span style="color:var(--red)">${c.nodate} without a date</span>` : ''}</div>
+    </div>`;
+  }).join('');
+
+  // step table (overall + per tower)
+  const towers = [...new Set(recs.map(r => r.tower))].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, undefined, {numeric:true}));
+  let th = `<thead><tr><th>Step</th><th>Flats</th><th>Average</th><th>Median</th><th>Slowest</th><th>Over limit</th>${towers.map(t => `<th>Avg ${esc(towerLabel(t))}</th>`).join('')}</tr></thead><tbody>`;
+  const mx = Math.max(1, ...LAPSE_STEPS.map(S => { const st = stats(recs.map(r => stepDays(r, S)).filter(x => x !== null)); return st ? st.avg : 0; }));
+  LAPSE_STEPS.forEach(S => {
+    const vals = recs.map(r => stepDays(r, S));
+    const all = vals.filter(x => x !== null), st = stats(all);
+    const over = S.tat !== null ? all.filter(x => x > S.tat).length : null;
+    const per = towers.map(t => {
+      const a = recs.map((r, i) => r.tower === t ? vals[i] : null).filter(x => x !== null);
+      const s = stats(a);
+      return `<td>${s ? `<span class="${S.tat !== null && s.avg > S.tat ? 'bad' : ''}">${s.avg.toFixed(1)}d</span> <span class="mut">(${s.n})</span>` : '<span class="mut">—</span>'}</td>`;
+    }).join('');
+    th += `<tr><td style="font-weight:${S.k === 'total' ? 700 : 500}">${S.t}</td>
+      <td>${st ? st.n : 0}</td>
+      <td>${st ? `<span class="num ${S.tat !== null && st.avg > S.tat ? 'bad' : ''}">${st.avg.toFixed(1)}d</span><span class="lbar" style="width:${Math.round(st.avg / mx * 70)}px"></span>` : '<span class="mut">—</span>'}</td>
+      <td>${st ? st.med + 'd' : '—'}</td>
+      <td>${st ? st.max + 'd' : '—'}</td>
+      <td>${over === null ? '<span class="mut">—</span>' : `<span class="${over ? 'bad' : ''}">${over}${st ? ` <span class="mut">of ${st.n}</span>` : ''}</span>`}</td>${per}</tr>`;
+  });
+  document.getElementById('lsteps').innerHTML = th + '</tbody>';
+
+  // longest waiting list
+  const pool = held.filter(x => x.h.what !== 'Awaiting payment' && (lapseTeam === 'all' || x.h.team === lapseTeam))
+    .filter(x => x.d !== null).sort((a, b) => b.d - a.d).slice(0, 40);
+  document.getElementById('lwtitle').textContent = lapseTeam === 'all' ? 'Longest waiting flats' : `Longest waiting · ${lapseTeam}`;
+  document.getElementById('lwnote').textContent = (lapseTeam !== 'all' ? 'Click the card again to show all · ' : 'Click a team card to filter · ') + (unpaid ? `${unpaid} awaiting payment not listed` : '');
+  document.getElementById('htb').innerHTML = pool.map((x, i) => `<tr data-id="${x.r.id}" title="View possession journey">
+    <td class="mut">${i + 1}</td>
+    <td style="font-weight:500;max-width:170px;overflow:hidden;text-overflow:ellipsis">${esc(x.r.customer)}</td>
+    <td>${esc(towerLabel(x.r.tower))} · ${esc(x.r.flat)}</td>
+    <td>${esc(x.h.team)} <span class="mut">· ${esc(x.h.what)}</span></td>
+    <td><span class="db ${x.d > 20 ? 'dc' : x.d > 14 ? 'dw' : 'dm'}">${x.d}d</span></td></tr>`).join('')
+    || '<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:20px">No dated flats</td></tr>';
+
+  // data check
+  const issues = [];
+  recs.forEach(r => dataIssues(r).forEach(m => issues.push({r, m})));
+  const flats = new Set(issues.map(x => x.r.id)).size;
+  document.querySelector('#dchk summary').innerHTML = `Data check <span class="dpill ${issues.length ? '' : 'ok'}">${issues.length ? `${issues.length} issues in ${flats} flats` : 'No issues found'}</span><span class="fnote" style="font-weight:400">Missing dates and dates out of order make the time lapse numbers unreliable</span>`;
+  const by = {}; issues.forEach(x => { by[x.m] = (by[x.m] || 0) + 1; });
+  document.getElementById('dchkbody').innerHTML = issues.length
+    ? `<div style="padding:12px 16px;font-size:12px;color:var(--mut);line-height:1.8">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([m, n]) => `<b style="color:var(--txt)">${n}</b> · ${esc(m)}`).join('<br>')}</div>
+       <div class="dsc"><table class="lt2"><thead><tr><th>Customer</th><th>Flat</th><th>Issue</th></tr></thead><tbody>${issues.slice(0, 300).map(x => `<tr data-id="${x.r.id}"><td>${esc(x.r.customer)}</td><td>${esc(towerLabel(x.r.tower))} · ${esc(x.r.flat)}</td><td>${esc(x.m)}</td></tr>`).join('')}</tbody></table></div>`
+    : '';
+}
 
 function openJourney(id) {
   const r = allRecs[id];
@@ -976,6 +1160,10 @@ function renderRecs() {
                (r.days !== null && (daysMin === null || r.days >= daysMin) && (daysMax === null || r.days <= daysMax));
     return mt && ms && mg && md && mp && mdp;
   });
+  const noPay = allRecs.filter(r => r.days === null).length;
+  const hint = document.getElementById('fdNote');
+  hint.textContent = (daysMin !== null || daysMax !== null) && noPay
+    ? `${noPay} customers have no payment date, so they are left out of a days range` : '';
   const anyFilter = filtersActive() || activeTower !== 'All' || s;
   document.getElementById('rc').textContent = anyFilter ? `${rows.length} of ${allRecs.length} records` : `${rows.length} records`;
 
@@ -1044,6 +1232,15 @@ document.getElementById('fClear').addEventListener('click', () => {
 });
 document.getElementById('vtT').addEventListener('click', () => { viewMode = 'table'; renderRecs(); });
 document.getElementById('vtC').addEventListener('click', () => { viewMode = 'cards'; renderRecs(); });
+['htb','dchkbody'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) openJourney(+tr.dataset.id);
+}));
+document.getElementById('lcards').addEventListener('click', e => {
+  const c = e.target.closest('.lc'); if (!c) return;
+  lapseTeam = lapseTeam === c.dataset.team ? 'all' : c.dataset.team;
+  renderLapse();
+});
 ['rtb','otb'].forEach(id => document.getElementById(id).addEventListener('click', e => {
   const tr = e.target.closest('tr[data-id]');
   if (tr) openJourney(+tr.dataset.id);
