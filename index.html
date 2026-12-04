@@ -235,6 +235,48 @@ body::before{display:none}
 .dchk .dsc{max-height:340px;overflow:auto;border-top:1px solid var(--bd)}
 @media(max-width:900px){.lcards{grid-template-columns:repeat(2,1fr)}.lgrid{grid-template-columns:1fr}}
 @media(max-width:480px){.lcards{grid-template-columns:1fr}}
+
+/* ── FOCUS VIEW ── */
+.foc{margin:0 0 28px}
+.fsub{color:var(--mut);font-size:12px;margin:-8px 0 12px}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.hc{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(20,28,45,.06)}
+.hc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.hc.red::before{background:var(--red)}.hc.grn::before{background:var(--grn)}
+.hc .hl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600}
+.hc .hn{font-family:'Barlow Condensed',sans-serif;font-size:46px;font-weight:900;line-height:1.05;margin-top:4px;color:var(--txt)}
+.hc.red .hn{color:var(--red)}.hc.grn .hn{color:var(--grn)}
+.hc .hs{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45}
+.agebox{margin-top:12px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 18px;box-shadow:0 1px 3px rgba(20,28,45,.06)}
+.agebox .hl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600}
+.agebar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bd);margin:8px 0 8px}
+.agebar i{display:block;height:100%}
+.agelg{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.agelg b{color:var(--txt)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.qgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:12px}
+.qcall{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(20,28,45,.06)}
+.qcall::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grn)}
+.qcall.bad::before{background:var(--red)}
+.qbig{font-family:'Barlow Condensed',sans-serif;font-size:58px;font-weight:900;line-height:1;color:var(--grn)}
+.qcall.bad .qbig{color:var(--red)}
+.qtxt{font-size:14px;line-height:1.5;margin-top:6px}
+.qmini{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mut)}.qmini b{color:var(--txt);font-size:15px}
+.qside{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:6px 18px;box-shadow:0 1px 3px rgba(20,28,45,.06)}
+.qrow{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--bd);font-size:13px;color:var(--mut)}
+.qrow:last-child{border-bottom:0}.qrow b{color:var(--txt);text-align:right}
+.qhint{padding:10px 14px;border:1px dashed var(--bd);border-radius:10px;color:var(--mut);font-size:12px;line-height:1.55;margin-top:12px;background:var(--s2)}
+.bar-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.bar-tools input[type=text],.bar-tools select{background:var(--s1);border:1px solid var(--bd);color:var(--txt);border-radius:6px;padding:6px 12px;font-size:13px;outline:none;font-family:'Barlow',sans-serif}
+.bar-tools input[type=text]{width:220px}
+.tchip{background:rgba(201,122,10,.12);border:1px solid var(--acc);color:var(--acc);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif}
+details.more{margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--s1)}
+details.more>summary{cursor:pointer;padding:14px 18px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc);list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'▸';transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+.more-body{padding:6px 18px 24px;border-top:1px solid var(--bd);padding-top:20px}
+@media(max-width:900px){.hero{grid-template-columns:repeat(2,1fr)}.qgrid{grid-template-columns:1fr}}
+@media(max-width:480px){.hero{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -259,6 +301,38 @@ body::before{display:none}
   </div>
 </header>
 
+<section class="foc">
+  <div class="stitle">Backlog · paid, not yet handed over</div>
+  <div class="fsub">A flat enters the backlog when CRM receives the customer's payment, and stays until possession is done. Age is counted from that payment date.</div>
+  <div class="hero" id="hero"></div>
+  <div class="agebox"><div class="hl">How old is the backlog</div><div id="age"></div></div>
+</section>
+
+<section class="foc">
+  <div class="stitle">Who is holding the backlog</div>
+  <div class="fsub">Each paid flat sits with one team: Engineering builds and fixes points, Quality audits, Facility cleans, CRM hands over. Click a team to see its flats below.</div>
+  <div class="tcards" id="tcards"></div>
+  <div class="tw"><table class="lt2" id="speed"></table><div class="lnote" id="gaps"></div></div>
+</section>
+
+<section class="foc">
+  <div class="stitle">Quality of work · does "done" stay done?</div>
+  <div id="qual"></div>
+</section>
+
+<section class="foc" id="blsec">
+  <div class="lhead"><div class="stitle" id="btitle" style="margin-bottom:0">Backlog list</div><span class="fnote" id="bcount"></span></div>
+  <div class="bar-tools">
+    <input type="text" id="bs" placeholder="Search name / flat…">
+    <select id="bTower"></select>
+    <div class="fchips" id="bf"><button data-f="all" class="ac">All</button><button data-f="late">Quality escapes</button><button data-f="pts">Customer points open</button></div>
+    <button class="tchip" id="bteam" style="display:none"></button>
+  </div>
+  <div class="tw"><div class="sc" style="max-height:520px"><table class="lt2"><thead><tr><th>#</th><th>Customer</th><th>Flat</th><th>Days since payment</th><th>Held by</th><th>Days with team</th><th>Flags</th></tr></thead><tbody id="btb"></tbody></table></div></div>
+</section>
+
+<details class="more" id="moreDetail"><summary>More detail <span class="fnote">overview numbers · tower table · time lapse · all customers</span></summary>
+<div class="more-body">
 <div class="kgrid" id="kg"><div class="loadmsg">Loading live data from Google Sheets…</div></div>
 
 <div class="sbox">
@@ -278,8 +352,8 @@ body::before{display:none}
 </div>
 
 <div class="lapse">
-  <div class="stitle" style="margin-bottom:10px">Time Lapse · Who is holding the flats</div>
-  <div class="lcards" id="lcards"></div>
+  <div class="stitle" style="margin-bottom:10px">Time lapse · how long each step takes</div>
+  <div class="lcards" id="lcards" style="display:none"></div>
   <div class="lgrid">
     <div>
       <div class="stitle" style="margin-bottom:10px">Days taken at each step</div>
@@ -351,6 +425,8 @@ body::before{display:none}
   <div class="rnote">Days are counted from the CRM payment-done date. <b>Done</b> shows the days it took (in Nd); <b>Pending</b> shows the days open so far (Nd open). Red = beyond the time limit (Accounts 2 days, Engineering 7 days).</div>
 </div>
 
+</div></details>
+
 <footer>MELIZMA POSSESSION TRACKER &nbsp;|&nbsp;
   <a id="sheetlink" href="https://docs.google.com/spreadsheets/d/1N2-7dMKSvbX9hIrddrdOLXUFzzFu8Q8KI70WMn3cmWo/" target="_blank">Open Google Sheet</a>
   &nbsp;|&nbsp; Auto-refreshes every 5 minutes
@@ -377,7 +453,7 @@ let allRecs = [], allOvd = [], activeTower = 'All';
 let nextRefresh = Date.now() + REFRESH_MS;
 let isRefreshing = false;
 let viewMode = 'table', cardLimit = 60, openKey = null;
-let lastMap = '';
+let lastMap = '', hasPtsCol = false;
 let stageFilter = 'all', possFilter = 'all', daysMin = null, daysMax = null;
 
 // ─── HELPERS ──────────────────────────────────────────────────────
@@ -387,8 +463,8 @@ function esc(s) {
 
 function pill(v) {
   if (!v) return '<span class="sp s5">—</span>';
-  const m = {RECEIVED:'s0',DONE:'s0',PASS:'s0',NOTDONE:'s1',FAIL:'s1',PENDING:'s2',POSSDONE:'s3',READY:'s4'};
-  const l = {RECEIVED:'Received',DONE:'Done',PASS:'QC Pass',NOTDONE:'Not Done',FAIL:'Not Okay',PENDING:'Pending',POSSDONE:'Poss Done',READY:'Ready'};
+  const m = {RECEIVED:'s0',DONE:'s0',PASS:'s0',NOTDONE:'s1',FAIL:'s1',PENDING:'s2',POSSDONE:'s3',READY:'s4',ISSUE:'s1'};
+  const l = {RECEIVED:'Received',DONE:'Done',PASS:'QC Pass',NOTDONE:'Not Done',FAIL:'Not Okay',PENDING:'Pending',POSSDONE:'Poss Done',READY:'Ready',ISSUE:'Issue'};
   return `<span class="sp ${m[v]||'s5'}">${esc(l[v]||v)}</span>`;
 }
 
@@ -468,6 +544,18 @@ const FIRST_ACCOUNT_COL_IS_CRM = true;
 function asReceived(v) { const x = norm(v); return ['DONE','YES','Y','PAID','CONFIRMED','COMPLETED'].includes(x) ? 'RECEIVED' : x; }
 function asDone(v)     { const x = norm(v); return ['RECEIVED','YES','Y','COMPLETE','COMPLETED'].includes(x) ? 'DONE' : x; }
 
+// Accounts column: wording like "MAINT.AMT NOT RECEIVED" or "SHORT AMT RECEIVED" is a problem, not a confirmation
+function asAccount(v) {
+  const t = String(v === null || v === undefined ? '' : v).trim();
+  if (!t) return '';
+  if (/NOT|SHORT|PARTIAL|BALANCE|PENDING/i.test(t)) return 'ISSUE';
+  return asReceived(t);
+}
+function accNote(v) {
+  const t = String(v === null || v === undefined ? '' : v).trim().toLowerCase().replace(/\.(?=\S)/g, '. ');
+  return /not|short|partial|balance|pending/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+}
+
 function parseAppsData(rows) {
   let hi = -1;
   for (let i = 0; i < rows.length; i++) {
@@ -498,6 +586,12 @@ function parseAppsData(rows) {
   let qc   = first((h, i) => i > ci && h.includes('QUALITY'));                                                   if (qc   < 0) qc   = ci + 9;
   let fac  = last((h, i)  => i > ci && !h.includes('DATE') && (h === 'STATUS' || h.includes('FACILITY') || h.includes('POSS'))); if (fac < 0) fac = ci + 12;
 
+  // Customer points: optional POINTS RAISED (number) + POINTS CLOSED DATE columns, otherwise read the PDI column text
+  const ptsCol    = first((h, i) => i > ci && h.includes('POINT') && !h.includes('CLOSE') && !h.includes('DATE'));
+  const ptsClosed = first((h, i) => i > ci && h.includes('POINT') && (h.includes('CLOSE') || h.includes('RECTIF')));
+  let pdiCol      = first((h, i) => i > ci && h.startsWith('PDI')); if (pdiCol < 0) pdiCol = ci + 11;
+  hasPtsCol = ptsCol >= 0;
+
   // each status column is followed by its DATE column
   const C = {crm, crmDate:crm+1, acc, accDate:acc+1, engg, enggDate:engg+1, insp, qc, qcDate:qc+1, fac, facDate:fac+1};
 
@@ -523,6 +617,18 @@ function parseAppsData(rows) {
     const inspRaw = r[C.insp];
     const inspD = (inspRaw instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(inspRaw === undefined || inspRaw === null ? '' : inspRaw).trim())) ? dstr(inspRaw) : '';
 
+    const pdiTxt = String(r[pdiCol] === undefined || r[pdiCol] === null ? '' : r[pdiCol]).trim();
+    let pts = 0, ptsOpen = false;
+    if (ptsCol >= 0) {
+      const m = String(r[ptsCol] === undefined || r[ptsCol] === null ? '' : r[ptsCol]).match(/\d+/);
+      pts = m ? +m[0] : 0;
+      ptsOpen = pts > 0 && !(ptsClosed >= 0 && String(r[ptsClosed] === undefined || r[ptsClosed] === null ? '' : r[ptsClosed]).trim());
+    } else if (/POINT/i.test(pdiTxt)) {
+      const m = pdiTxt.match(/\d+/);
+      pts = m ? +m[0] : 1;
+      ptsOpen = !/DONE|CLOSED|FIXED|CLEAR/i.test(pdiTxt);
+    }
+
     records.push({
       id:       records.length,
       sr:       String(r[0] || (i - hi)).replace(/\.0$/, ''),
@@ -531,7 +637,9 @@ function parseAppsData(rows) {
       flat:     String(r[fi] || '').trim().replace(/\.0$/, ''),
       crm:      asReceived(r[C.crm]),
       crm_date: okDate ? ymd(okDate) : '',
-      account:  asReceived(r[C.acc]),
+      account:  asAccount(r[C.acc]),
+      acc_note: accNote(r[C.acc]),
+      pdi:      pdiTxt, pts: pts, ptsOpen: ptsOpen,
       engg:     asDone(r[C.engg]),
       insp:     inspD ? 'DONE' : asDone(inspRaw),
       insp_date: inspD,
@@ -548,7 +656,8 @@ function parseAppsData(rows) {
   const top = k => Object.entries(seen[k]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([v, n]) => `${v} ×${n}`).join(', ');
   lastMap = `Header row ${hi + 1} · Customer ${L(ci)} · Tower ${L(ti)} · Flat ${L(fi)} · CRM ${L(C.crm)} (date ${L(C.crmDate)}) · Account ${L(C.acc)} (date ${L(C.accDate)}) · Engineering ${L(C.engg)} (date ${L(C.enggDate)}) · Inspection ${L(C.insp)} · Quality ${L(C.qc)} (date ${L(C.qcDate)}) · Possession ${L(C.fac)} "${hdr[C.fac] || ''}" (date ${L(C.facDate)})`
     + `\nCRM values: ${top('crm')}\nAccount values: ${top('acc')}\nEngineering values: ${top('engg')}\nQuality values: ${top('qc')}\nPossession values: ${top('fac')}`
-    + `\nPossession done found: ${records.filter(x => x.facility === 'POSSDONE').length}`;
+    + `\nPossession done found: ${records.filter(x => x.facility === 'POSSDONE').length}`
+    + `\nCustomer points: ${hasPtsCol ? 'POINTS column ' + L(ptsCol) : 'no POINTS column, reading PDI column ' + L(pdiCol)} · flats with points: ${records.filter(x => x.pts > 0).length}`;
   return records;
 }
 
@@ -744,6 +853,7 @@ function render(records) {
 
   renderOvd(document.getElementById('os').value.toLowerCase());
   renderLapse();
+  renderFocus();
   buildStageOptions();
   renderRecs();
   refreshJourney();
@@ -798,16 +908,18 @@ function journey(r) {
     poss:     r.facility === 'POSSDONE',
   };
   const dates = {crm:r.crm_date, account:r.acc_date, engg:r.engg_date, insp:r.insp_date, qc:r.qc_date, facility:r.fac_date, poss:done.poss ? r.fac_date : ''};
-  const cur = done.poss ? null : (CUR_ORDER.find(k => !done[k]) || null);   // resolved cases have no open stage
+  const trackAcc = r.account !== '';                                         // Accounts column is often left blank: then it is not a stage for this flat
+  const cur = done.poss ? null : (CUR_ORDER.find(k => !done[k] && (k !== 'account' || trackAcc)) || null);   // resolved cases have no open stage
   const paid = done.crm && sofar !== null;
 
-  const stages = STAGES.map(S => {
+  const stages = STAGES.filter(S => S.k !== 'account' || trackAcc).map(S => {
     const k = S.k, d = dates[k];
     const fromPay = (k !== 'crm' && r.crm_date && d) ? dayDiff(r.crm_date, d) : null;
     let chip = null;
 
     if (k === 'account') {
-      if (done[k] && fromPay !== null) chip = fromPay <= ACC_TAT_DAYS ? ['ok','Within 48h TAT'] : ['warn',`Late by ${fromPay - ACC_TAT_DAYS}d`];
+      if (r.account === 'ISSUE') chip = ['bad', r.acc_note || 'Payment issue'];
+      else if (done[k] && fromPay !== null) chip = fromPay <= ACC_TAT_DAYS ? ['ok','Within 48h TAT'] : ['warn',`Late by ${fromPay - ACC_TAT_DAYS}d`];
       else if (!done[k] && paid && sofar > ACC_TAT_DAYS) chip = ['bad',`Past 48h TAT · ${sofar}d`];
     } else if (k === 'engg') {
       if (done[k] && fromPay !== null) chip = fromPay <= ENGG_TAT_DAYS ? ['ok',`Within ${ENGG_TAT_DAYS}d TAT`] : ['warn',`Late by ${fromPay - ENGG_TAT_DAYS}d`];
@@ -849,12 +961,12 @@ function journey(r) {
   else if (cur === 'account') headline = 'Awaiting account confirmation';
   else headline = 'Ready for handover';
 
-  const count = Object.values(done).filter(Boolean).length;
+  const count = Object.entries(done).filter(([k, v]) => v && (k !== 'account' || trackAcc)).length;
   let elapsed = '—', elapsedLbl = 'Since payment';
   if (done.poss && r.crm_date && r.fac_date) { const n = dayDiff(r.crm_date, r.fac_date); if (n !== null) { elapsed = n + 'd'; elapsedLbl = 'Payment → possession'; } }
   else if (sofar !== null) elapsed = sofar + 'd';
 
-  return {stages, headline, hs, count, total:STAGES.length, elapsed, elapsedLbl};
+  return {stages, headline, hs, count, total:STAGES.length - (trackAcc ? 0 : 1), elapsed, elapsedLbl};
 }
 
 function journeyHTML(r) {
@@ -891,14 +1003,22 @@ function recKey(r) { return r.customer + '|' + r.tower + '|' + r.flat; }
 let lapseTeam = 'all';
 const TEAMS = ['Engineering','Quality','Facility','CRM'];
 
+function maxD(a, b) { return !a ? (b || '') : !b ? a : (a >= b ? a : b); }   // yyyy-mm-dd strings compare correctly as text
+
+// Where the flat is stuck right now. The clock starts when CRM receives the payment.
+//   Engineering builds -> Quality audits -> (Engineering fixes quality / customer points) -> Facility cleans -> Accounts clears any payment issue -> CRM hands over
+// Engineering and Quality have no dates in the sheet, so their waiting time is counted from the payment date.
 function holder(r) {
   if (r.facility === 'POSSDONE') return null;
   if (r.crm !== 'RECEIVED') return {team:'CRM', what:'Awaiting payment', since:''};
-  if (r.engg !== 'DONE')    return {team:'Engineering', what:'Building', since:r.crm_date};
-  if (r.qc === 'FAIL')      return {team:'Engineering', what:'Rectifying quality points', since:r.qc_date || r.engg_date};
-  if (!inspDone(r) || !qcPass(r)) return {team:'Quality', what:'Audit', since:r.engg_date || r.insp_date};
-  if (!['DONE','READY'].includes(r.facility)) return {team:'Facility', what:'Cleaning', since:r.qc_date};
-  return {team:'CRM', what:'Customer call / possession', since:r.fac_date};
+  const pay = r.crm_date;
+  if (r.engg !== 'DONE')    return {team:'Engineering', what:'Building', since:pay};
+  if (r.qc === 'FAIL')      return {team:'Engineering', what:'Fixing quality points', since:pay};
+  if (openPoints(r))        return {team:'Engineering', what:'Fixing customer points', since:pay};
+  if (!qcPass(r))           return {team:'Quality', what:'Audit pending', since:pay};
+  if (!['DONE','READY'].includes(r.facility)) return {team:'Facility', what:'Cleaning', since:maxD(pay, r.qc_date)};
+  if (r.account === 'ISSUE') return {team:'Accounts', what:r.acc_note || 'Payment issue', since:maxD(pay, r.acc_date)};
+  return {team:'CRM', what:'Handover to customer', since:maxD(pay, r.fac_date)};
 }
 
 function heldDays(h) {
@@ -1061,6 +1181,7 @@ function deptStatus(r, k) {
 }
 
 function deptPill(r, k) {
+  if (k === 'account' && r.account === '') return '<span class="sp s5" title="Accounts has not filled this column">Not tracked</span>';
   const s = deptStatus(r, k);
   const tip = k === 'quality' ? ` title="Inspection: ${inspDone(r) ? 'Done' : 'Pending'} · Quality check: ${qcPass(r) ? 'Done' : (r.qc === 'FAIL' ? 'Not okay' : 'Pending')}"` : '';
   if (s === 'done') return `<span class="sp s0"${tip}>Done</span>`;
@@ -1074,6 +1195,7 @@ function deptPill(r, k) {
 // Only counted once CRM has marked the payment as received.
 function deptDays(r, k) {
   if (k === 'crm' || r.crm !== 'RECEIVED' || !r.crm_date) return null;
+  if (k === 'account' && r.account === '') return null;
   if (deptStatus(r, k) === 'done') {
     const dt = {account:r.acc_date, engg:r.engg_date, quality:r.qc_date, facility:r.fac_date, poss:r.fac_date}[k];
     const n = dt ? dayDiff(r.crm_date, dt) : null;
@@ -1105,7 +1227,7 @@ function stageOf(r) {
   if (r.engg !== 'DONE') return 'engg';
   if (!inspDone(r) || !qcPass(r)) return 'quality';
   if (r.facility !== 'DONE' && r.facility !== 'READY') return 'facility';
-  if (r.account !== 'RECEIVED') return 'crm';
+  if (r.account === 'ISSUE') return 'crm';
   return 'facility';
 }
 
@@ -1218,6 +1340,179 @@ function renderRecs() {
   </tr>`).join('');
 }
 
+// ─── FOCUS VIEW: backlog, who holds it, quality of work ───────────
+const HANDOVER_AFTER_QC_DAYS = 7;   // a flat already quality-passed when the customer pays should be handed over within this many days
+const HOLD_TEAMS = ['Engineering','Quality','Facility','Accounts','CRM'];
+const TEAM_SUB = {Engineering:'Building and fixing points', Quality:'Quality audit', Facility:'Cleaning', Accounts:'Payment issue', CRM:'Handover to customer'};
+let bTeam = 'all', bFilter = 'all', bTower = 'all', bSearch = '';
+
+function openPoints(r) { return r.pts > 0 && r.ptsOpen && r.facility !== 'POSSDONE'; }
+
+// Flat was already quality-passed when the customer paid: handover should then be quick
+function escapeInfo(r) {
+  if (r.crm !== 'RECEIVED' || !r.crm_date || !qcPass(r) || !r.qc_date || r.qc_date > r.crm_date) return null;
+  const T = HANDOVER_AFTER_QC_DAYS;
+  if (r.facility === 'POSSDONE') {
+    const d = r.fac_date ? dayDiff(r.crm_date, r.fac_date) : null;
+    if (d === null) return {state:'nodate'};
+    return {state: d <= T ? 'fast' : 'slow', d};
+  }
+  if (r.days === null) return {state:'nodate'};
+  return {state: r.days <= T ? 'open_ok' : 'open_late', d:r.days};
+}
+
+function backlogItems() {
+  const out = [];
+  allRecs.forEach(r => {
+    const h = holder(r);
+    if (!h || h.what === 'Awaiting payment') return;
+    const e = escapeInfo(r);
+    out.push({r, h, age:r.days, held:heldDays(h), late:!!(e && e.state === 'open_late'), pts:openPoints(r)});
+  });
+  return out;
+}
+
+function agePill(d) { return d === null ? '<span class="mut">—</span>' : `<span class="db ${d > 20 ? 'dc' : d > 14 ? 'dw' : 'dm'}">${d}d</span>`; }
+
+function renderFocus() {
+  const items = backlogItems();
+  const ages = items.map(x => x.age).filter(a => a !== null);
+  const st = stats(ages);
+  const poss = allRecs.filter(r => r.facility === 'POSSDONE');
+  const okGap = (a, b) => { const n = (a && b) ? dayDiff(a, b) : null; return n !== null && n >= 0 ? n : null; };
+  const cyc = stats(poss.map(r => okGap(r.crm_date, r.fac_date)).filter(x => x !== null));
+  const over14 = ages.filter(a => a > 14).length;
+
+  // ── 1. backlog numbers ──
+  document.getElementById('hero').innerHTML = [
+    {c:'',    l:'Backlog',            n:items.length,                       s:'flats paid by the customer, not yet handed over'},
+    {c:'',    l:'Average age',        n:st ? Math.round(st.avg) + 'd' : '—', s:st ? `since CRM payment · oldest ${st.max}d` : 'no payment dates'},
+    {c:over14 ? 'red' : '', l:'Older than 14 days', n:over14,                s:ages.length ? `${Math.round(over14 / ages.length * 100)}% of the backlog` : ''},
+    {c:'grn', l:'Handed over',        n:poss.length,                        s:cyc ? `median ${Math.round(cyc.med)} days from payment to handover (${cyc.n} flats)` : 'possession done'},
+  ].map(h => `<div class="hc ${h.c}"><div class="hl">${h.l}</div><div class="hn">${h.n}</div><div class="hs">${h.s}</div></div>`).join('');
+
+  const bk = [['0–7 days',0,7,'var(--grn)'],['8–14 days',8,14,'var(--acc)'],['15–30 days',15,30,'var(--org)'],['31+ days',31,1e9,'var(--red)']]
+    .map(([l, lo, hi, c]) => ({l, c, n:ages.filter(a => a >= lo && a <= hi).length}));
+  const tot = Math.max(1, ages.length);
+  document.getElementById('age').innerHTML =
+    `<div class="agebar">${bk.map(b => `<i style="width:${b.n / tot * 100}%;background:${b.c}"></i>`).join('')}</div>` +
+    `<div class="agelg">${bk.map(b => `<span><span style="color:${b.c}">●</span> ${b.l} <b>${b.n}</b></span>`).join('')}</div>`;
+
+  // ── 2. who holds the backlog ──
+  const teams = HOLD_TEAMS.map(t => {
+    const mine = items.filter(x => x.h.team === t);
+    return {t, n:mine.length, held:stats(mine.map(x => x.held).filter(a => a !== null)), over:mine.filter(x => x.age !== null && x.age > 14).length};
+  }).filter(c => c.n > 0 || c.t !== 'Accounts');
+  const slow = teams.filter(c => c.n >= 3 && c.held).sort((a, b) => b.held.avg - a.held.avg)[0];
+  document.getElementById('tcards').innerHTML = teams.map(c => {
+    const isSlow = slow && slow.t === c.t;
+    return `<div class="lc${isSlow ? ' hot' : ''}${bTeam === c.t ? ' ac' : ''}" data-team="${c.t}" role="button" tabindex="0">
+      <div class="lt">${c.t}${isSlow ? ' · slowest' : ''}</div>
+      <div class="ln">${c.n}</div>
+      <div class="ls">${TEAM_SUB[c.t]}<br>${c.held ? `Avg wait <b>${Math.round(c.held.avg)}d</b> · longest <b>${c.held.max}d</b>` : 'No dated flats'}${c.over ? `<br><b>${c.over}</b> older than 14d since payment` : ''}</div>
+    </div>`;
+  }).join('');
+
+  // how long steps took on flats already completed
+  const spd = [
+    {t:'Quality pass → handed over',  w:'Facility · CRM · fixing points', v:poss.map(r => okGap(r.qc_date, r.fac_date)),  tat:null},
+    {t:'Payment → handed over',       w:'All teams',                      v:poss.map(r => okGap(r.crm_date, r.fac_date)), tat:null},
+    {t:'Payment → accounts confirmed',w:'Accounts',                       v:allRecs.filter(r => r.account === 'RECEIVED').map(r => okGap(r.crm_date, r.acc_date)), tat:ACC_TAT_DAYS},
+    {t:'Payment → engineering done',  w:'Engineering',                    v:allRecs.filter(r => r.engg === 'DONE').map(r => okGap(r.crm_date, r.engg_date)),       tat:ENGG_TAT_DAYS},
+  ];
+  document.getElementById('speed').innerHTML =
+    `<thead><tr><th>Completed flats · time taken</th><th>Team</th><th>Flats measured</th><th>Median</th><th>Average</th><th>Slowest</th><th>Over target</th></tr></thead><tbody>` +
+    spd.map(S => {
+      const v = S.v.filter(x => x !== null), s = stats(v);
+      if (!s) return `<tr><td style="font-weight:600">${S.t}</td><td>${S.w}</td><td colspan="5" class="mut">Cannot be measured — the sheet has no dates for this step</td></tr>`;
+      const over = S.tat !== null ? v.filter(x => x > S.tat).length : null;
+      return `<tr><td style="font-weight:600">${S.t}</td><td>${S.w}</td><td>${s.n}</td><td><span class="num">${Math.round(s.med)}d</span></td><td>${s.avg.toFixed(1)}d</td><td>${s.max}d</td><td>${over === null ? '<span class="mut">—</span>' : `<span class="${over ? 'bad' : ''}">${over} of ${s.n}</span>`}</td></tr>`;
+    }).join('') + '</tbody>';
+  const engDone = allRecs.filter(r => r.engg === 'DONE').length, engNo = allRecs.filter(r => r.engg === 'DONE' && !r.engg_date).length;
+  const qcNo = allRecs.filter(r => qcPass(r) && !r.qc_date).length;
+  document.getElementById('gaps').innerHTML =
+    `Teams are compared on the dates in the sheet. Engineering marked done on <b>${engDone}</b> flats, with a date on <b>${engDone - engNo}</b>; quality passed without a date on <b>${qcNo}</b> flats. ` +
+    (engDone && engNo === engDone ? '<b style="color:var(--red)">Engineering speed cannot be measured until its date column is filled.</b> ' : '') +
+    'For Engineering and Quality, waiting time is counted from the payment date.';
+
+  // ── 3. quality of work ──
+  const T = HANDOVER_AFTER_QC_DAYS;
+  const A = {fast:0, slow:0, late:0, ok:0, nod:0}, byT = {};
+  allRecs.forEach(r => {
+    const e = escapeInfo(r); if (!e) return;
+    if (e.state === 'nodate') { A.nod++; return; }
+    const k = {fast:'fast', slow:'slow', open_late:'late', open_ok:'ok'}[e.state];
+    A[k]++;
+    const t = byT[r.tower] || (byT[r.tower] = {fast:0, slow:0, late:0, ok:0});
+    t[k]++;
+  });
+  const den = A.fast + A.slow + A.late, pct = den ? Math.round((A.slow + A.late) / den * 100) : 0;
+  const pctOf = t => { const d = t.fast + t.slow + t.late; return d ? Math.round((t.slow + t.late) / d * 100) + '%' : '—'; };
+  const ptsFlats = allRecs.filter(r => r.pts > 0), ptsOpenN = allRecs.filter(openPoints).length;
+  const q2h = stats(poss.map(r => okGap(r.qc_date, r.fac_date)).filter(x => x !== null));
+  const twr = Object.keys(byT).sort((a, b) => a.localeCompare(b, undefined, {numeric:true}));
+  const sum = twr.reduce((s, k) => { ['fast','slow','late','ok'].forEach(f => s[f] += byT[k][f]); return s; }, {fast:0, slow:0, late:0, ok:0});
+  document.getElementById('qual').innerHTML = `
+    <div class="qgrid">
+      <div class="qcall${den && pct >= 30 ? ' bad' : ''}">
+        <div class="qbig">${den ? pct + '%' : '—'}</div>
+        <div class="qtxt"><b>of flats that had already passed Quality when the customer paid took more than ${T} days to hand over, or are still waiting.</b> Engineering and Quality marked them done, yet they were not ready for the customer.</div>
+        <div class="qmini"><span><b>${A.fast}</b> handed over within ${T}d</span><span><b>${A.slow}</b> handed over late</span><span><b>${A.late}</b> still waiting</span></div>
+      </div>
+      <div class="qside">
+        <div class="qrow"><span>Quality pass → handover, median</span><b>${q2h ? Math.round(q2h.med) + ' days · ' + q2h.n + ' flats' : '—'}</b></div>
+        <div class="qrow"><span>Customer points recorded</span><b>${ptsFlats.length} ${ptsFlats.length === 1 ? 'flat' : 'flats'} · ${ptsOpenN} still open</b></div>
+        <div class="qrow"><span>Flats left out (no quality date)</span><b>${A.nod}</b></div>
+      </div>
+    </div>
+    <div class="tw"><table class="lt2"><thead><tr><th>Tower</th><th>Passed quality before payment</th><th>Handed over within ${T}d</th><th>Handed over late</th><th>Still waiting</th><th>Late or waiting</th></tr></thead><tbody>
+      ${twr.map(k => `<tr><td style="font-weight:600">${esc(towerLabel(k))}</td><td>${byT[k].fast + byT[k].slow + byT[k].late + byT[k].ok}</td><td>${byT[k].fast}</td><td>${byT[k].slow}</td><td>${byT[k].late}</td><td><span class="num ${den && (byT[k].slow + byT[k].late) / Math.max(1, byT[k].fast + byT[k].slow + byT[k].late) >= .3 ? 'bad' : ''}">${pctOf(byT[k])}</span></td></tr>`).join('') || '<tr><td colspan="6" class="mut" style="text-align:center;padding:16px">No flats with both a payment date and a quality date</td></tr>'}
+    </tbody></table></div>
+    <div class="qhint">${hasPtsCol
+      ? 'Customer points are read from your POINTS columns, so rework is measured directly.'
+      : `Customer points are barely recorded in the sheet today (the PDI column has points for only ${ptsFlats.length} ${ptsFlats.length === 1 ? 'flat' : 'flats'}), so the percentage above is an indicator, not a count. Delays can also come from customer availability or pending money, so use it to decide where to look, not who is at fault. To measure rework directly, add two columns at the end of the sheet: <b>POINTS RAISED</b> (a number) and <b>POINTS CLOSED DATE</b>. The dashboard picks them up automatically.`}</div>`;
+
+  // ── 4. backlog list controls ──
+  const towers = [...new Set(allRecs.map(r => r.tower))].filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, {numeric:true}));
+  const sel = document.getElementById('bTower');
+  sel.innerHTML = '<option value="all">All towers</option>' + towers.map(t => `<option value="${esc(t)}">${esc(towerLabel(t))}</option>`).join('');
+  if (!towers.includes(bTower)) bTower = 'all';
+  sel.value = bTower;
+  const lateN = items.filter(x => x.late).length, ptsN = items.filter(x => x.pts).length;
+  const lab = {all:`All (${items.length})`, late:`Quality escapes (${lateN})`, pts:`Customer points open (${ptsN})`};
+  document.querySelectorAll('#bf button').forEach(b => { b.textContent = lab[b.dataset.f]; b.classList.toggle('ac', b.dataset.f === bFilter); });
+  renderBacklog();
+}
+
+function renderBacklog() {
+  let items = backlogItems();
+  const total = items.length;
+  if (bTeam !== 'all')   items = items.filter(x => x.h.team === bTeam);
+  if (bTower !== 'all')  items = items.filter(x => x.r.tower === bTower);
+  if (bFilter === 'late') items = items.filter(x => x.late);
+  if (bFilter === 'pts')  items = items.filter(x => x.pts);
+  if (bSearch) items = items.filter(x => x.r.customer.toLowerCase().includes(bSearch) || String(x.r.flat).toLowerCase().includes(bSearch));
+  items.sort((a, b) => (b.age === null ? -1 : b.age) - (a.age === null ? -1 : a.age));
+  document.getElementById('bcount').textContent = items.length === total ? `${total} flats, oldest first` : `${items.length} of ${total} flats, oldest first`;
+  const tm = document.getElementById('bteam');
+  tm.style.display = bTeam === 'all' ? 'none' : '';
+  tm.textContent = `Team: ${bTeam}  ✕`;
+  document.getElementById('btb').innerHTML = items.map((x, i) => {
+    const flags = [];
+    if (x.late) flags.push('<span class="chip bad">Passed quality before payment</span>');
+    if (x.pts)  flags.push('<span class="chip warn">Customer points open</span>');
+    if (x.r.account === 'ISSUE') flags.push(`<span class="chip bad">${esc(x.r.acc_note || 'Account issue')}</span>`);
+    return `<tr data-id="${x.r.id}" title="View possession journey">
+      <td class="mut">${i + 1}</td>
+      <td style="font-weight:500;max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(x.r.customer)}</td>
+      <td>${esc(towerLabel(x.r.tower))} · ${esc(x.r.flat)}</td>
+      <td>${agePill(x.age)}</td>
+      <td>${esc(x.h.team)} <span class="mut">· ${esc(x.h.what)}</span></td>
+      <td>${x.held === null ? '<span class="mut">—</span>' : x.held + 'd'}</td>
+      <td>${flags.join(' ')}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:20px">No flats match</td></tr>';
+}
+
 // ─── COUNTDOWN TIMER ──────────────────────────────────────────────
 setInterval(() => {
   const rem = Math.max(0, Math.round((nextRefresh - Date.now()) / 1000));
@@ -1283,6 +1578,27 @@ document.getElementById('cardwrap').addEventListener('keydown', e => {
 document.getElementById('mx').addEventListener('click', closeJourney);
 document.getElementById('mo').addEventListener('click', e => { if (e.target.id === 'mo') closeJourney(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && openKey) closeJourney(); });
+
+// focus view controls
+document.getElementById('tcards').addEventListener('click', e => {
+  const c = e.target.closest('.lc'); if (!c) return;
+  bTeam = bTeam === c.dataset.team ? 'all' : c.dataset.team;
+  renderFocus();
+  if (bTeam !== 'all') document.getElementById('blsec').scrollIntoView({behavior:'smooth', block:'start'});
+});
+document.getElementById('bteam').addEventListener('click', () => { bTeam = 'all'; renderFocus(); });
+document.getElementById('bTower').addEventListener('change', e => { bTower = e.target.value; renderBacklog(); });
+document.getElementById('bs').addEventListener('input', e => { bSearch = e.target.value.toLowerCase(); renderBacklog(); });
+document.getElementById('bf').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  bFilter = (b.dataset.f === bFilter && b.dataset.f !== 'all') ? 'all' : b.dataset.f;
+  document.querySelectorAll('#bf button').forEach(x => x.classList.toggle('ac', x.dataset.f === bFilter));
+  renderBacklog();
+});
+document.getElementById('btb').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) openJourney(+tr.dataset.id);
+});
 
 // ─── INIT ─────────────────────────────────────────────────────────
 if (SHEET_ID) document.getElementById('sheetlink').href = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/';
