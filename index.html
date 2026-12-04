@@ -193,7 +193,7 @@ body::before{display:none}
 .fclear:hover{border-color:var(--red);color:var(--red)}
 @media(max-width:700px){.ff select{min-width:0;width:100%;margin-left:0;margin-top:4px}.fclear{margin-left:0}}
 .rlbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600;margin-left:6px}
-.dmap{margin-top:12px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}.dmap summary{cursor:pointer;color:var(--mut);font-size:11px}#mapinfo{margin-top:6px;padding:10px 12px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;font-size:11px;letter-spacing:0;line-height:1.6;color:var(--txt)}
+.dmap{margin-top:12px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto}.dmap summary{cursor:pointer;color:var(--mut);font-size:11px}#mapinfo{white-space:pre-line;margin-top:6px;padding:10px 12px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;font-size:11px;letter-spacing:0;line-height:1.6;color:var(--txt)}
 .ff .fl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:600}
 #fDept select{min-width:0;width:auto;margin-left:6px}
 .cdep{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;margin:2px 0 11px}
@@ -352,7 +352,7 @@ body::before{display:none}
 </div>
 
 <footer>MELIZMA POSSESSION TRACKER &nbsp;|&nbsp;
-  <a href="https://docs.google.com/spreadsheets/d/1N2-7dMKSvbX9hIrddrdOLXUFzzFu8Q8KI70WMn3cmWo/" target="_blank">Open Google Sheet</a>
+  <a id="sheetlink" href="https://docs.google.com/spreadsheets/d/1N2-7dMKSvbX9hIrddrdOLXUFzzFu8Q8KI70WMn3cmWo/" target="_blank">Open Google Sheet</a>
   &nbsp;|&nbsp; Auto-refreshes every 5 minutes
   <details class="dmap"><summary>Data mapping (for troubleshooting)</summary><div id="mapinfo">—</div></details>
 </footer>
@@ -367,7 +367,7 @@ body::before{display:none}
 
 <script>
 // ─── CONFIG ───────────────────────────────────────────────────────
-const SHEET_ID      = '1tQiyF9EW52iMTaWxA2Dw9c6Xea_ITf3sJ11I--uveCM';
+const SHEET_ID      = '';   // paste the NEW sheet id here so the footer "Open Google Sheet" link opens it
 const API_URL       = 'https://script.google.com/macros/s/AKfycbzZvNklEwEL42ZpXBfzio0U6bP4-1DjMtzCenJaLm4Tsftqs5YeN2A_Q3LlXIEWPeY/exec';
 const ENGG_TAT_DAYS = 7;               // engineering must finish within this many days of CRM payment
 const ACC_TAT_DAYS  = 2;               // account confirmation within 48 hours of payment
@@ -456,32 +456,56 @@ function norm(v) {
 }
 
 // ─── PARSE APPS SCRIPT RESPONSE ───────────────────────────────────
-// Melizma sheet: A Sr | B Customer | C Tower | D Flat | E CRM | F CRM date | G Account | H Acc date
-//                I Engg | J Engg date | K Delay | L Inspection | M Quality Check | N QC date | O Facility | P Fac date
-// Customer / Tower / Flat are found by header text; the status columns follow Flat in a fixed pattern.
+// New Melizma sheet columns (found by header text, so moving or adding columns will not break it):
+//   A Sr | B Tower | C Flat | D (blank) | E Ownership | F Unit Status | G Customer
+//   H CRM payment received | I date | J Account received | K date | L Engg Done / Not done | M date
+//   N Delay | O Inspection date | P Quality done | Q date | R PDI | S Status (possession) | T date
+// The sheet has two columns both called "ACCOUNT RECEIVED". First = CRM payment, second = Accounts.
+// If it turns out the other way round, change the next line to false.
+const FIRST_ACCOUNT_COL_IS_CRM = true;
+
+// Treat common wordings as the codes the dashboard understands
+function asReceived(v) { const x = norm(v); return ['DONE','YES','Y','PAID','CONFIRMED','COMPLETED'].includes(x) ? 'RECEIVED' : x; }
+function asDone(v)     { const x = norm(v); return ['RECEIVED','YES','Y','COMPLETE','COMPLETED'].includes(x) ? 'DONE' : x; }
+
 function parseAppsData(rows) {
   let hi = -1;
   for (let i = 0; i < rows.length; i++) {
     if (rows[i].some(c => String(c).trim().toUpperCase().startsWith('CUSTOMER'))) { hi = i; break; }
   }
-  if (hi < 0 && rows.length > 10) hi = 9;          // sheet header sits on row 10
+  if (hi < 0 && rows.length > 10) hi = 9;          // fallback: header on row 10
   if (hi < 0) return null;
 
-  const hdr  = rows[hi].map(c => String(c).toUpperCase().replace(/\s+/g, ' ').trim());
-  const find = k => hdr.findIndex(h => h.includes(k));
-  let ci = find('CUSTOMER'); if (ci < 0) ci = 1;
-  let ti = find('TOWER');    if (ti < 0) ti = 2;
-  let fi = find('FLAT');     if (fi < 0) fi = 3;
-  const b = fi + 1;
-  const C = {crm:b, crmDate:b+1, acc:b+2, accDate:b+3, engg:b+4, enggDate:b+5, insp:b+7, qc:b+8, qcDate:b+9, fac:b+10, facDate:b+11};
+  const hdr    = rows[hi].map(c => String(c).toUpperCase().replace(/\s+/g, ' ').trim());
+  const idxAll = f => hdr.reduce((a, h, i) => f(h, i) ? a.concat(i) : a, []);
+  const first  = f => { const a = idxAll(f); return a.length ? a[0] : -1; };
+  const last   = f => { const a = idxAll(f); return a.length ? a[a.length - 1] : -1; };
 
-  const facH = hdr.findIndex((h, i) => i > fi && (h.includes('FACILITY') || h.includes('POSS')));
-  if (facH >= 0) { C.fac = facH; C.facDate = facH + 1; }
+  let ci = first(h => h.startsWith('CUSTOMER')); if (ci < 0) ci = 6;
+  let ti = first(h => h.includes('TOWER'));      if (ti < 0) ti = 1;
+  let fi = first(h => h.includes('FLAT'));       if (fi < 0) fi = 2;
+
+  // CRM vs Accounts: use a "CRM" header if there is one, otherwise the two ACCOUNT RECEIVED columns in order
+  const accCols = idxAll((h, i) => i > ci && h.includes('ACCOUNT'));
+  const crmNamed = first((h, i) => i > ci && h.startsWith('CRM'));
+  let crm, acc;
+  if (crmNamed >= 0)           { crm = crmNamed; acc = accCols.length ? accCols[0] : crm + 2; }
+  else if (accCols.length >= 2){ crm = FIRST_ACCOUNT_COL_IS_CRM ? accCols[0] : accCols[1]; acc = FIRST_ACCOUNT_COL_IS_CRM ? accCols[1] : accCols[0]; }
+  else                         { crm = ci + 1; acc = ci + 3; }
+
+  let engg = first((h, i) => i > ci && (h.includes('NOT DONE') || h.includes('ENGG') || h.includes('ENGINEER'))); if (engg < 0) engg = ci + 5;
+  let insp = first((h, i) => i > ci && h.includes('INSPECTION'));                                                if (insp < 0) insp = ci + 8;
+  let qc   = first((h, i) => i > ci && h.includes('QUALITY'));                                                   if (qc   < 0) qc   = ci + 9;
+  let fac  = last((h, i)  => i > ci && !h.includes('DATE') && (h === 'STATUS' || h.includes('FACILITY') || h.includes('POSS'))); if (fac < 0) fac = ci + 12;
+
+  // each status column is followed by its DATE column
+  const C = {crm, crmDate:crm+1, acc, accDate:acc+1, engg, enggDate:engg+1, insp, qc, qcDate:qc+1, fac, facDate:fac+1};
 
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const records = [];
-  const facSeen = {};
+  const seen = {crm:{}, acc:{}, engg:{}, qc:{}, fac:{}};
+  const tally = (k, v) => { const t = String(v === undefined || v === null ? '' : v).trim() || '(blank)'; seen[k][t] = (seen[k][t] || 0) + 1; };
 
   for (let i = hi + 1; i < rows.length; i++) {
     const r = rows[i];
@@ -491,11 +515,10 @@ function parseAppsData(rows) {
     const d = parseDate(r[C.crmDate]);
     const okDate = d && d.getFullYear() > 2000 ? d : null;
 
-    const facRaw = String(r[C.fac] === undefined || r[C.fac] === null ? '' : r[C.fac]).trim();
-    facSeen[facRaw || '(blank)'] = (facSeen[facRaw || '(blank)'] || 0) + 1;
+    tally('crm', r[C.crm]); tally('acc', r[C.acc]); tally('engg', r[C.engg]); tally('qc', r[C.qc]); tally('fac', r[C.fac]);
     let facility = norm(r[C.fac]);
-    // safety net: if the Facility column says nothing but any status cell in the row says possession done, trust it
-    if (facility !== 'POSSDONE' && r.slice(fi + 1).some(isPossDone)) facility = 'POSSDONE';
+    // safety net: if the Possession column says nothing but a status cell after the customer name says possession done, trust it
+    if (facility !== 'POSSDONE' && r.slice(ci + 1).some(isPossDone)) facility = 'POSSDONE';
 
     const inspRaw = r[C.insp];
     const inspD = (inspRaw instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(inspRaw === undefined || inspRaw === null ? '' : inspRaw).trim())) ? dstr(inspRaw) : '';
@@ -506,13 +529,13 @@ function parseAppsData(rows) {
       customer: name,
       tower:    String(r[ti] || '').trim().toUpperCase().replace(/^TOWER\s*/, ''),
       flat:     String(r[fi] || '').trim().replace(/\.0$/, ''),
-      crm:      norm(r[C.crm]),
+      crm:      asReceived(r[C.crm]),
       crm_date: okDate ? ymd(okDate) : '',
-      account:  norm(r[C.acc]),
-      engg:     norm(r[C.engg]),
-      insp:     inspD ? 'DONE' : norm(inspRaw),
+      account:  asReceived(r[C.acc]),
+      engg:     asDone(r[C.engg]),
+      insp:     inspD ? 'DONE' : asDone(inspRaw),
       insp_date: inspD,
-      qc:       norm(r[C.qc]),
+      qc:       asDone(r[C.qc]),
       facility: facility,
       days:     okDate ? Math.round((today - okDate) / 86400000) : null,
       acc_date:  dstr(r[C.accDate]),
@@ -522,8 +545,10 @@ function parseAppsData(rows) {
     });
   }
   const L = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const seen = Object.entries(facSeen).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ×${v}`).join(', ');
-  lastMap = `Header row ${hi + 1} · Customer ${L(ci)} · Tower ${L(ti)} · Flat ${L(fi)} · CRM ${L(C.crm)} · Account ${L(C.acc)} · Engineering ${L(C.engg)} · Inspection ${L(C.insp)} · Quality ${L(C.qc)} · Facility ${L(C.fac)} ("${hdr[C.fac] || ''}") · Possession done found: ${records.filter(x => x.facility === 'POSSDONE').length} · Facility column values: ${seen}`;
+  const top = k => Object.entries(seen[k]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([v, n]) => `${v} ×${n}`).join(', ');
+  lastMap = `Header row ${hi + 1} · Customer ${L(ci)} · Tower ${L(ti)} · Flat ${L(fi)} · CRM ${L(C.crm)} (date ${L(C.crmDate)}) · Account ${L(C.acc)} (date ${L(C.accDate)}) · Engineering ${L(C.engg)} (date ${L(C.enggDate)}) · Inspection ${L(C.insp)} · Quality ${L(C.qc)} (date ${L(C.qcDate)}) · Possession ${L(C.fac)} "${hdr[C.fac] || ''}" (date ${L(C.facDate)})`
+    + `\nCRM values: ${top('crm')}\nAccount values: ${top('acc')}\nEngineering values: ${top('engg')}\nQuality values: ${top('qc')}\nPossession values: ${top('fac')}`
+    + `\nPossession done found: ${records.filter(x => x.facility === 'POSSDONE').length}`;
   return records;
 }
 
@@ -1260,6 +1285,7 @@ document.getElementById('mo').addEventListener('click', e => { if (e.target.id =
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && openKey) closeJourney(); });
 
 // ─── INIT ─────────────────────────────────────────────────────────
+if (SHEET_ID) document.getElementById('sheetlink').href = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/';
 setStatus('cached', 'Fetching live data…');
 doRefresh();
 </script>
